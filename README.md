@@ -26,7 +26,12 @@ Fermer la fenêtre « Radar avions » arrête le radar.
 - **En vol / Tous / < 3 000 m / > 3 000 m** : quels avions afficher ; **max 32** : combien au plus.
 - Clic sur un avion (carte ou liste) : sa fiche (trajet, compagnie, altitude, vitesse…), **la photo
   de cet avion précis** quand planespotters.net en a une (clic : la page de la photo), et un lien
-  vers globe.adsb.lol. Le **type** (A320, B38M…) est un lien vers sa page Wikipédia.
+  vers globe.adsb.lol. Le **type** (A320, B38M…) mène à sa fiche technique sur
+  [SKYbrary](https://skybrary.aero) (Eurocontrol, en anglais) ; le petit **W** à côté, à sa page
+  Wikipédia quand la désignation complète est connue.
+- **Aéroports** : ceux qui ont un code IATA (MPL, CDG…) sont entourés et nommés en ambre, avec
+  leurs pistes dessinées jusqu'à 100 km de portée ; les petits aérodromes (code OACI) apparaissent
+  à 55 km et moins.
 - Le **logo de la compagnie** s'affiche à côté de l'indicatif, dans la liste et la fiche. `Échap` ou ✕ pour revenir à la liste.
 - **⚙** : réglages. Les alertes signalent un avion bas tout près (< 5 km, < 1 500 m), un hélicoptère
   à moins de 8 km, un appareil rare, militaire ou de la liste plane-alert-db à moins de 60 km, une urgence. Elles s'affichent
@@ -59,6 +64,8 @@ Sources, toutes gratuites et sans clé :
 - logos des compagnies : `pics.avs.io` (images d'Aviasales), par code de compagnie ;
 - photo d'un avion : [planespotters.net](https://www.planespotters.net), par son code hex, seulement
   quand vous ouvrez sa fiche ;
+- aéroports et pistes à moins de 150 km : OpenStreetMap via l'API
+  [Overpass](https://overpass-api.de), une fois par lieu (gardés 30 jours dans le navigateur) ;
 - fonds de carte : tuiles [OpenStreetMap](https://www.openstreetmap.org/copyright) (Sombre, assombri
   dans la page, et Plan), Esri (Gris, Satellite), [OpenTopoMap](https://opentopomap.org) (Relief).
   Usage personnel et modéré uniquement, crédits affichés sous le radar.

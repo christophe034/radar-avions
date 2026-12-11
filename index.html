@@ -47,6 +47,7 @@
   #fiche h2 img.logo{height:26px;max-width:80px;vertical-align:-3px;margin-right:10px}
   #fiche .g a,#fiche .photo a{margin:0;padding:0;font-size:inherit}
   #fiche .g a{color:#eef2f6;text-decoration:underline dotted;text-underline-offset:3px}
+  #fiche .g a.wiki{font-size:11px;color:#8b97a6;text-decoration:none;border:1px solid #475569;border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:2px}
   #fiche .photo{margin-top:12px;max-width:420px}
   #fiche .photo img{width:100%;border-radius:10px;display:block}
   #fiche .photo small{color:#8b97a6;font-size:11px}
@@ -186,6 +187,47 @@
     if (m < 7000) return '#4ade80';
     return '#38bdf8';
   }
+  // ------------------------------------------------------------------ aéroports et pistes
+  // Une fois par lieu (gardé 30 jours dans le navigateur) : aérodromes à moins de 150 km et leurs
+  // pistes, depuis OpenStreetMap (API Overpass).
+  var AERO = { cle: '', aero: [], pistes: [] };
+  function chargerAeroports() {
+    var cle = R.lat.toFixed(2) + ',' + R.lon.toFixed(2);
+    if (AERO.cle === cle || AERO.charge === cle) return;
+    AERO.charge = cle;
+    try {
+      var m = JSON.parse(localStorage.getItem(CLE + '.aeroports') || 'null');
+      if (m && m.cle === cle && Date.now() - m.t < 30 * 86400000) { AERO.cle = cle; AERO.aero = m.aero; AERO.pistes = m.pistes; return; }
+    } catch (e) { }
+    var q = '[out:json][timeout:60];nwr["aeroway"="aerodrome"](around:150000,' + R.lat + ',' + R.lon + ');out center tags;' +
+            'way["aeroway"="runway"](around:150000,' + R.lat + ',' + R.lon + ');out geom;';
+    var serveurs = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+    (function essai(i) {
+      if (i >= serveurs.length) { AERO.charge = ''; setTimeout(chargerAeroports, 600000); return; }   // nouvel essai dans 10 min
+      fetch(serveurs[i], { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (j) {
+          var aero = [], pistes = [];
+          (j.elements || []).forEach(function (e) {
+            var tg = e.tags || {};
+            if (tg.aeroway === 'aerodrome') {
+              var la = e.lat != null ? e.lat : e.center && e.center.lat, lo = e.lon != null ? e.lon : e.center && e.center.lon;
+              var code = tg.iata || tg.icao || '';
+              if (la == null || !code || tg.military === 'airfield' && !tg.iata) return;
+              var nomA = (tg['name:fr'] || tg.name || '').replace(/^(a[ée]roport|a[ée]rodrome|airport|aerodrome|base a[ée]rienne)( international)?( de la| de l'| de| d'| du| des)?\s*/i, '');
+              aero.push([+la.toFixed(5), +lo.toFixed(5), code, nomA, tg.iata ? 1 : 0]);
+            } else if (tg.aeroway === 'runway' && e.geometry && e.geometry.length > 1) {
+              var g = e.geometry, a = g[0], b = g[g.length - 1];
+              pistes.push([+a.lat.toFixed(5), +a.lon.toFixed(5), +b.lat.toFixed(5), +b.lon.toFixed(5), parseFloat(tg.width) || 30]);
+            }
+          });
+          AERO.cle = cle; AERO.aero = aero; AERO.pistes = pistes;
+          try { localStorage.setItem(CLE + '.aeroports', JSON.stringify({ cle: cle, t: Date.now(), aero: aero, pistes: pistes })); } catch (e) { }
+        })
+        .catch(function () { essai(i + 1); });
+    })(0);
+  }
+
   function km(lat, lon) { return [(lon - R.lon) * kx, (lat - R.lat) * KY]; }
   // position estimée maintenant (cap et vitesse depuis le dernier relevé, 25 s au plus)
   function estime(a, plus) {
@@ -321,6 +363,30 @@
     fond(X, Y, dpr, k);
     if (FONDS[iFond].voile) { ctx.fillStyle = 'rgba(8,12,20,' + FONDS[iFond].voile + ')'; ctx.fillRect(0, 0, w, h); }   // avions lisibles
 
+    // pistes (jusqu'à 100 km de portée), puis les aéroports : code en ambre, nom quand on est près
+    if (portee() <= 100) {
+      ctx.strokeStyle = 'rgba(226,232,240,.6)'; ctx.lineCap = 'butt';
+      AERO.pistes.forEach(function (p) {
+        var a = km(p[0], p[1]), b = km(p[2], p[3]);
+        ctx.lineWidth = Math.max(2, p[4] / 1000 * k);
+        ctx.beginPath(); ctx.moveTo(X(a), Y(a)); ctx.lineTo(X(b), Y(b)); ctx.stroke();
+      });
+    }
+    var etiqAero = [];
+    AERO.aero.forEach(function (v) {
+      var grand = v[4] === 1;
+      if (!grand && portee() > 55) return;                     // petits aérodromes : seulement de près
+      var p = km(v[0], v[1]), x = X(p), y = Y(p);
+      if (Math.abs(p[0]) > portee() * 1.1 || Math.abs(p[1]) > portee() * 1.1) return;
+      ctx.strokeStyle = grand ? '#fbbf24' : 'rgba(251,191,36,.6)'; ctx.lineWidth = grand ? 2 : 1.5;
+      ctx.beginPath(); ctx.arc(x, y, grand ? 7 : 4.5, 0, 7); ctx.stroke();
+      ctx.font = (grand ? 'bold 12px' : '10px') + ' Roboto,"Segoe UI",sans-serif';
+      var t = v[2] + (grand && portee() <= 55 && v[3] ? '  ' + v[3] : '');
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,12,20,.85)'; ctx.strokeText(t, x + 10, y + 4);
+      ctx.fillStyle = grand ? '#fbbf24' : 'rgba(251,191,36,.75)'; ctx.fillText(t, x + 10, y + 4);
+      etiqAero.push({ x: x + 8, y: y - 9, w: ctx.measureText(t).width + 4, h: 15 });
+    });
+
     // anneaux
     ctx.strokeStyle = 'rgba(148,163,184,.3)'; ctx.lineWidth = 1;
     ctx.fillStyle = 'rgba(148,163,184,.85)'; ctx.font = '11px Roboto,"Segoe UI",sans-serif';
@@ -342,7 +408,7 @@
 
     // étiquettes : aucune ne doit en couvrir une autre. L'avion choisi d'abord, puis les plus proches ;
     // chaque nom essaie 4 places autour de l'avion, et s'il n'y a pas de place il n'est pas écrit.
-    var boites = [];
+    var boites = etiqAero.slice();                             // les noms d'avions évitent ceux des aéroports
     function libre(q) {
       for (var i = 0; i < boites.length; i++) {
         var o = boites[i];
@@ -484,11 +550,13 @@
       })
       .catch(function () { photos[hex] = {}; });
   }
-  // lien vers la page Wikipédia du type d'avion
+  // type d'avion : fiche technique SKYbrary (Eurocontrol) par code OACI ; Wikipédia en plus quand on a
+  // la désignation complète (avec le code seul, Wikipédia tombe souvent sur une page d'homonymie)
   function lienType(a) {
-    if (!a.type) return '—';
-    var q = a.desc || a.type;
-    return '<a href="https://fr.wikipedia.org/w/index.php?search=' + encodeURIComponent(q) + '" target="_blank" rel="noopener" title="' + esc(q) + ' sur Wikipédia">' + esc(a.type) + '</a>';
+    if (!a.type || !/^[A-Z0-9]{2,4}$/.test(a.type)) return esc(a.type || '—');
+    var h = '<a href="https://skybrary.aero/aircraft/' + a.type.toLowerCase() + '" target="_blank" rel="noopener" title="Fiche technique SKYbrary">' + esc(a.type) + '</a>';
+    if (a.desc) h += ' <a class="wiki" href="https://fr.wikipedia.org/w/index.php?search=' + encodeURIComponent(a.desc) + '" target="_blank" rel="noopener" title="' + esc(a.desc) + ' sur Wikipédia">W</a>';
+    return h;
   }
   function fiche() {
     var a = tous.filter(function (x) { return x.id === sel; })[0];
@@ -515,6 +583,7 @@
 
   // ------------------------------------------------------------------ données
   function releve() {
+    chargerAeroports();
     clearTimeout(minuterie);
     if (location.protocol === 'file:') {
       erreur = 'Cette page a besoin de son relais : lancez « Lancer le radar.cmd » (double-clic) au lieu d\'ouvrir index.html directement.';
