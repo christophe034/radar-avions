@@ -46,6 +46,10 @@
   img.logo{height:16px;max-width:48px;object-fit:contain;vertical-align:-2px;margin-right:7px;border-radius:3px;background:#fff;padding:1px 2px}
   #fiche h2 img.logo{height:26px;max-width:80px;vertical-align:-3px;margin-right:10px}
   #fiche .g a,#fiche .photo a{margin:0;padding:0;font-size:inherit}
+  #fiche .pistes{margin-top:14px;font-size:13px;color:#8b97a6;line-height:1.7}
+  #fiche .pistes b{color:#eef2f6;font-weight:600}
+  #fiche .liens{margin-top:auto;padding-top:12px;display:flex;gap:18px;flex-wrap:wrap}
+  #fiche .liens a{margin:0;padding:0}
   #fiche .g a{color:#eef2f6;text-decoration:underline dotted;text-underline-offset:3px}
   #fiche .g a.wiki{font-size:11px;color:#8b97a6;text-decoration:none;border:1px solid #475569;border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:2px}
   #fiche .photo{margin-top:12px;max-width:420px}
@@ -172,7 +176,7 @@
 
   var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
   var listeAlerte = {};   // avions de la liste plane-alert-db présents dans le relevé (via le relais)
-  var tous = [], vus = [], recu = 0, maj = 0, traces = {}, sel = null, ecran = [];
+  var tous = [], vus = [], recu = 0, maj = 0, traces = {}, sel = null, ecran = [], ecranAero = [];
   var erreur = '', source = '', minuterie = null, alertesVues = {};
   var routes = {}, enCours = {};                           // indicatif -> { t, r } ; recherches en cours
 
@@ -206,7 +210,7 @@
     AERO.charge = cle;
     try {
       var m = JSON.parse(localStorage.getItem(CLE + '.aeroports') || 'null');
-      if (m && m.v === 2 && m.cle === cle && Date.now() - m.t < 30 * 86400000) { AERO.cle = cle; AERO.aero = m.aero; AERO.pistes = m.pistes; return; }
+      if (m && m.v === 3 && m.cle === cle && Date.now() - m.t < 30 * 86400000) { AERO.cle = cle; AERO.aero = m.aero; AERO.pistes = m.pistes; return; }
     } catch (e) { }
     var kxx = 111.32 * Math.cos(R.lat * Math.PI / 180);
     function pres(la, lo) { var dx = (lo - R.lon) * kxx, dy = (la - R.lat) * 111.32; return dx * dx + dy * dy < 150 * 150; }
@@ -221,10 +225,14 @@
         var grand = iata && type !== 'small_airport' ? 1 : 0;
         var nom = c[3].replace(/\s*(international\s+)?(airport|aerodrome|airfield|air base)\s*$/i, '')
                       .replace(/^(a[ée]roport|a[ée]rodrome|base a[ée]rienne)( international)?( de la| de l'| de| d'| du| des)?\s*/i, '');
-        aero.push([la, lo, code, nom, grand]); garde[c[0]] = 1; centre[c[0]] = [la, lo];
+        aero.push([la, lo, code, nom, grand, { nom: c[3], type: type, alt: c[6] ? Math.round(c[6] * 0.3048) : null,
+          ville: c[10], regulier: c[11] === 'yes', icao: c[12] || c[14], iata: iata, site: c[16], wiki: c[17], pistes: [] }]);
+        garde[c[0]] = aero[aero.length - 1][5]; centre[c[0]] = [la, lo];
       });
       lignesCsv(f[1], function (c) {                   // id airport_ref … length width … closed le_ident le_lat le_lon le_elev le_cap … he_lat he_lon
         if (!garde[c[1]] || c[7] === '1') return;
+        garde[c[1]].pistes.push([(c[8] || '?') + (c[14] ? '/' + c[14] : ''), c[3] ? Math.round(c[3] * 0.3048) : null,
+          c[4] ? Math.round(c[4] * 0.3048) : null, c[5], c[6] === '1']);
         var a = [+c[9], +c[10]], b = [+c[15], +c[16]], larg = (+c[4] || 100) * 0.3048;
         if (!c[9] || !c[15]) {                         // extrémités inconnues : centre de l'aérodrome, cap et longueur
           var cap = parseFloat(c[12]) || parseFloat(c[8]) * 10, L = (+c[3] || 0) * 0.3048 / 2000;
@@ -236,7 +244,7 @@
         pistes.push([+a[0].toFixed(5), +a[1].toFixed(5), +b[0].toFixed(5), +b[1].toFixed(5), Math.round(larg)]);
       });
       AERO.cle = cle; AERO.aero = aero; AERO.pistes = pistes; AERO.echecs = 0;
-      try { localStorage.setItem(CLE + '.aeroports', JSON.stringify({ v: 2, cle: cle, t: Date.now(), aero: aero, pistes: pistes })); } catch (e) { }
+      try { localStorage.setItem(CLE + '.aeroports', JSON.stringify({ v: 3, cle: cle, t: Date.now(), aero: aero, pistes: pistes })); } catch (e) { }
     }).catch(function () {                             // réseau absent : on réessaie, de plus en plus espacé
       AERO.charge = ''; AERO.echecs = (AERO.echecs || 0) + 1;
       setTimeout(chargerAeroports, Math.min(600000, 30000 * AERO.echecs));
@@ -274,7 +282,7 @@
 
   function filtre() {
     vus = tous.filter(function (a) { return FILTRES[iFiltre].f(a) && a.dist <= portee() * 1.05; }).slice(0, MAXS[iMax]);
-    if (sel && !vus.some(function (a) { return a.id === sel; })) {       // l'avion choisi reste visible
+    if (sel && !/^apt:/.test(sel) && !vus.some(function (a) { return a.id === sel; })) {       // l'avion choisi reste visible
       var s = tous.filter(function (a) { return a.id === sel; })[0];
       if (s) vus.push(s); else sel = null;
     }
@@ -387,7 +395,7 @@
         ctx.beginPath(); ctx.moveTo(X(a), Y(a)); ctx.lineTo(X(b), Y(b)); ctx.stroke();
       });
     }
-    var etiqAero = [];
+    var etiqAero = []; ecranAero = [];
     AERO.aero.forEach(function (v) {
       var grand = v[4] === 1;
       if (!grand && portee() > 55) return;                     // petits aérodromes : seulement de près
@@ -395,6 +403,8 @@
       if (Math.abs(p[0]) > portee() * 1.1 || Math.abs(p[1]) > portee() * 1.1) return;
       ctx.strokeStyle = grand ? '#fbbf24' : 'rgba(251,191,36,.6)'; ctx.lineWidth = grand ? 2 : 1.5;
       ctx.beginPath(); ctx.arc(x, y, grand ? 7 : 4.5, 0, 7); ctx.stroke();
+      if (sel === 'apt:' + v[2]) { ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 12, 0, 7); ctx.stroke(); }
+      ecranAero.push({ id: 'apt:' + v[2], x: x, y: y });
       ctx.font = (grand ? 'bold 12px' : '10px') + ' Roboto,"Segoe UI",sans-serif';
       var t = v[2] + (grand && portee() <= 55 && v[3] ? '  ' + v[3] : '');
       ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,12,20,.85)'; ctx.strokeText(t, x + 10, y + 4);
@@ -573,7 +583,39 @@
     if (a.desc) h += ' <a class="wiki" href="https://fr.wikipedia.org/w/index.php?search=' + encodeURIComponent(a.desc) + '" target="_blank" rel="noopener" title="' + esc(a.desc) + ' sur Wikipédia">W</a>';
     return h;
   }
+  var TYPES_AERO = { large_airport: 'Grand aéroport', medium_airport: 'Aéroport', small_airport: 'Aérodrome' };
+  var SOLS = { ASP: 'asphalte', ASPH: 'asphalte', CON: 'béton', CONC: 'béton', GRS: 'herbe', GRASS: 'herbe', TURF: 'herbe',
+               GRE: 'gravier', GVL: 'gravier', paved: 'revêtue', unpaved: 'non revêtue', grass: 'herbe', DIRT: 'terre', WATER: 'eau' };
+  function ficheAero() {
+    var code = sel.slice(4), v = AERO.aero.filter(function (x) { return x[2] === code; })[0];
+    if (!v) { sel = null; liste(); return; }
+    var i = v[5] || {}, p = km(v[0], v[1]), d = Math.round(Math.hypot(p[0], p[1]) * 10) / 10;
+    var cap = Math.round((Math.atan2(p[0], p[1]) * 180 / Math.PI + 360) % 360);
+    $('list').style.display = 'none';
+    var F = $('fiche'); F.style.display = 'flex'; F.style.setProperty('--c', '#fbbf24');
+    var codes = [i.iata, i.icao].filter(Boolean).join(' · ');
+    var cases = [
+      ['Codes', codes || code], ['Distance', d + ' km'], ['Direction', cap + '° ' + rose(cap)],
+      ['Altitude', i.alt == null ? '—' : i.alt + ' m'], ['Vols réguliers', i.regulier ? 'oui' : 'non'], ['Pistes', (i.pistes || []).length || '—']
+    ];
+    var pistes = (i.pistes || []).map(function (q) {
+      var sol = q[3] ? (SOLS[q[3]] || SOLS[q[3].toUpperCase()] || q[3].toLowerCase()) : '';
+      return '<div>Piste <b>' + esc(q[0]) + '</b>' + (q[1] ? ' · ' + q[1] + ' m' : '') + (q[2] ? ' × ' + q[2] + ' m' : '') +
+        (sol ? ' · ' + esc(sol) : '') + (q[4] ? ' · éclairée' : '') + '</div>';
+    }).join('');
+    var wiki = i.wiki || 'https://fr.wikipedia.org/w/index.php?search=' + encodeURIComponent(i.nom || code);
+    $('fc').innerHTML = '<h2>' + esc(code) + ' <small style="font-size:15px;color:#fbbf24">' + esc(TYPES_AERO[i.type] || 'Aérodrome') + '</small></h2>' +
+      '<div class="cie">' + esc(i.nom || v[3]) + (i.ville ? ' · ' + esc(i.ville) : '') + '</div>' +
+      '<div class="g" style="margin-top:12px">' + cases.map(function (c) { return '<div>' + c[0] + '<b>' + esc(String(c[1])) + '</b></div>'; }).join('') + '</div>' +
+      (pistes ? '<div class="pistes">' + pistes + '</div>' : '') +
+      '<div class="liens">' +
+        '<a href="' + esc(wiki) + '" target="_blank" rel="noopener">Wikipédia ↗</a>' +
+        (i.site ? '<a href="' + esc(i.site) + '" target="_blank" rel="noopener">Site officiel ↗</a>' : '') +
+        '<a href="https://ourairports.com/airports/' + encodeURIComponent(i.icao || code) + '/" target="_blank" rel="noopener">OurAirports ↗</a>' +
+      '</div>';
+  }
   function fiche() {
+    if (/^apt:/.test(sel)) { ficheAero(); return; }
     var a = tous.filter(function (x) { return x.id === sel; })[0];
     if (!a) { sel = null; liste(); return; }
     $('list').style.display = 'none';
@@ -786,6 +828,7 @@
   cv.addEventListener('click', function (e) {
     var b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, best = null, bd = 30 * 30;
     ecran.forEach(function (p) { var d = (p.x - x) * (p.x - x) + (p.y - y) * (p.y - y); if (d < bd) { bd = d; best = p.id; } });
+    if (!best) { bd = 16 * 16; ecranAero.forEach(function (p) { var d = (p.x - x) * (p.x - x) + (p.y - y) * (p.y - y); if (d < bd) { bd = d; best = p.id; } }); }
     if (best) choisir(best); else if (sel) { sel = null; liste(); }
   });
   cv.addEventListener('wheel', function (e) { e.preventDefault(); zoom(e.deltaY > 0 ? 1 : -1); }, { passive: false });

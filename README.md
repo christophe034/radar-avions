@@ -31,7 +31,9 @@ Fermer la fenêtre « Radar avions » arrête le radar.
   Wikipédia quand la désignation complète est connue.
 - **Aéroports** : ceux qui ont un code IATA (MPL, CDG…) sont entourés et nommés en ambre, avec
   leurs pistes dessinées jusqu'à 100 km de portée ; les petits aérodromes (code OACI) apparaissent
-  à 55 km et moins.
+  à 55 km et moins. **Clic sur un aéroport** : sa fiche (nom complet, codes IATA/OACI, distance,
+  altitude, vols réguliers, pistes avec longueur, largeur et revêtement, liens Wikipédia,
+  site officiel et OurAirports).
 - Le **logo de la compagnie** s'affiche à côté de l'indicatif, dans la liste et la fiche. `Échap` ou ✕ pour revenir à la liste.
 - **⚙** : réglages. Les alertes signalent un avion bas tout près (< 5 km, < 1 500 m), un hélicoptère
   à moins de 8 km, un appareil rare, militaire ou de la liste plane-alert-db à moins de 60 km, une urgence. Elles s'affichent
