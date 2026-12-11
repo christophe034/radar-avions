@@ -140,6 +140,34 @@ function Update-Avions([double]$lat, [double]$lon, [int]$nm) {
     throw $erreur
 }
 
+# Recherche d'un vol partout dans le monde : indicatif (AFR7503), immatriculation (F-HZUS) ou code hex
+$recherches = @{
+    'adsb.lol' = @{ callsign = 'https://api.adsb.lol/v2/callsign/{0}'; reg = 'https://api.adsb.lol/v2/reg/{0}'; hex = 'https://api.adsb.lol/v2/hex/{0}' }
+    'adsb.fi'  = @{ callsign = 'https://opendata.adsb.fi/api/v2/callsign/{0}'; reg = 'https://opendata.adsb.fi/api/v2/registration/{0}'; hex = 'https://opendata.adsb.fi/api/v2/hex/{0}' }
+}
+function Find-Vol([string]$q) {
+    $q = $q.Trim().ToUpperInvariant()
+    if ($q -notmatch '^[A-Z0-9-]{2,10}$') { return $null }
+    $sortes = @('callsign')
+    if ($q -match '-' -or $q -match '^N[0-9]') { $sortes = @('reg', 'callsign') } else { $sortes += 'reg' }
+    if ($q -match '^[0-9A-F]{6}$') { $sortes = @('hex') + $sortes }
+    foreach ($s in $sources) {
+        if ((Get-Date) -lt $s.pause) { continue }
+        foreach ($sorte in $sortes) {
+            $val = if ($sorte -eq 'hex') { $q.ToLowerInvariant() } else { $q }
+            try {
+                $corps = Get-Url ($recherches[$s.nom][$sorte] -f [Uri]::EscapeDataString($val))
+                $texte = [Text.Encoding]::UTF8.GetString($corps)
+                if ($texte -match '"lat"\s*:') { return $corps }
+            } catch {
+                $ex = if ($_.Exception.InnerException) { $_.Exception.InnerException } else { $_.Exception }
+                if ($ex.Response -and [int]$ex.Response.StatusCode -eq 429) { $s.pause = (Get-Date).AddSeconds(30); break }
+            }
+        }
+    }
+    return [Text.Encoding]::UTF8.GetBytes('{"ac":[]}')
+}
+
 function Send-Reponse($ctx, [int]$code, [byte[]]$corps, [string]$type, [hashtable]$entetes = @{}) {
     $r = $ctx.Response
     $r.StatusCode = $code
@@ -161,6 +189,11 @@ function Invoke-Requete($ctx) {
     if ($fichiers.ContainsKey($chemin)) {
         $octets = [IO.File]::ReadAllBytes((Join-Path $ici $fichiers[$chemin]))
         Send-Reponse $ctx 200 $octets 'text/html; charset=utf-8'
+        return
+    }
+    if ($chemin -eq '/api/vol') {
+        $r = Find-Vol ([string]$ctx.Request.QueryString['q'])
+        if ($r) { Send-Reponse $ctx 200 $r 'application/json' } else { Send-Texte $ctx 400 'recherche invalide' }
         return
     }
     if ($chemin -ne '/api/avions') { Send-Texte $ctx 404 'introuvable'; return }

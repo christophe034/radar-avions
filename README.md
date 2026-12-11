@@ -20,6 +20,10 @@ Fermer la fenêtre « Radar avions » arrête le radar.
 
 ## Utilisation
 
+- **Recherche** (en haut à droite, ou touche `/`) : un aéroport du monde entier par code ou nom
+  (MPL, LFMT, Orly…), un **vol en cours** par indicatif (AFR7503), immatriculation (F-HZUS) ou code
+  hex, ou un lieu. Le choix centre la carte et ouvre la fiche ; un vol est **suivi** (la carte reste
+  centrée dessus) jusqu'à fermer sa fiche, déplacer la carte ou revenir avec **⌂**.
 - **+ / −**, la molette ou les touches `+` et `-` : portée de 3 à 450 km (450 km : limite des sources).
 - **Sombre / Gris / Satellite / Relief / Plan / Contours** : fond de carte, un clic pour passer
   au suivant (le choix est gardé).
@@ -70,6 +74,7 @@ Options : `radar.ps1 -Port 8780 -SansNavigateur`.
 Sources, toutes gratuites et sans clé :
 - positions : [adsb.lol](https://adsb.lol) (ODbL), [adsb.fi](https://adsb.fi) en secours (usage
   personnel, non commercial) ; un relevé toutes les 15 s ;
+- recherche d'un vol : adsb.lol (ou adsb.fi), par le relais, seulement quand vous la lancez ;
 - trajets et compagnies : [adsbdb.com](https://www.adsbdb.com), une recherche par vol et par heure ;
 - logos des compagnies : `pics.avs.io` (images d'Aviasales), par code de compagnie ;
 - photo d'un avion : [planespotters.net](https://www.planespotters.net), par son code hex (ou son
