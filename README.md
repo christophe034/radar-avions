@@ -24,8 +24,10 @@ Fermer la fenêtre « Radar avions » arrête le radar.
 - **Sombre / Gris / Satellite / Relief / Plan / Sans carte** : fond de carte, un clic pour passer
   au suivant (le choix est gardé).
 - **En vol / Tous / < 3 000 m / > 3 000 m** : quels avions afficher ; **max 32** : combien au plus.
-- Clic sur un avion (carte ou liste) : sa fiche (trajet, compagnie, altitude, vitesse…) et un lien
-  vers globe.adsb.lol. `Échap` ou ✕ pour revenir à la liste.
+- Clic sur un avion (carte ou liste) : sa fiche (trajet, compagnie, altitude, vitesse…), **la photo
+  de cet avion précis** quand planespotters.net en a une (clic : la page de la photo), et un lien
+  vers globe.adsb.lol. Le **type** (A320, B38M…) est un lien vers sa page Wikipédia.
+- Le **logo de la compagnie** s'affiche à côté de l'indicatif, dans la liste et la fiche. `Échap` ou ✕ pour revenir à la liste.
 - **⚙** : réglages. Les alertes signalent un avion bas tout près (< 5 km, < 1 500 m), un hélicoptère
   à moins de 8 km, un appareil rare, militaire ou de la liste plane-alert-db à moins de 60 km, une urgence. Elles s'affichent
   en haut de la page, et en notification Windows si l'onglet est caché et que vous l'avez autorisé.
@@ -54,6 +56,9 @@ Sources, toutes gratuites et sans clé :
 - positions : [adsb.lol](https://adsb.lol) (ODbL), [adsb.fi](https://adsb.fi) en secours (usage
   personnel, non commercial) ; un relevé toutes les 15 s ;
 - trajets et compagnies : [adsbdb.com](https://www.adsbdb.com), une recherche par vol et par heure ;
+- logos des compagnies : `pics.avs.io` (images d'Aviasales), par code de compagnie ;
+- photo d'un avion : [planespotters.net](https://www.planespotters.net), par son code hex, seulement
+  quand vous ouvrez sa fiche ;
 - fonds de carte : tuiles [OpenStreetMap](https://www.openstreetmap.org/copyright) (Sombre, assombri
   dans la page, et Plan), Esri (Gris, Satellite), [OpenTopoMap](https://opentopomap.org) (Relief).
   Usage personnel et modéré uniquement, crédits affichés sous le radar.
@@ -71,4 +76,4 @@ Il existe aussi en version page PhoneBox (écran de bureau sur un vieux téléph
 
 ## Licence
 
-MIT (voir `LICENSE`). Données : avions © adsb.lol / adsb.fi (ODbL), trajets adsbdb.com, liste plane-alert-db © SDR-Enthusiasts (ODbL), cartes © contributeurs OpenStreetMap, Esri, OpenTopoMap.
+MIT (voir `LICENSE`). Données : avions © adsb.lol / adsb.fi (ODbL), trajets adsbdb.com, liste plane-alert-db © SDR-Enthusiasts (ODbL), photos © leurs auteurs via planespotters.net, logos pics.avs.io, cartes © contributeurs OpenStreetMap, Esri, OpenTopoMap.

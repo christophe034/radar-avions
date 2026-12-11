@@ -43,6 +43,14 @@
   #fiche .traj small{color:#8b97a6;font-size:12px}
   #fiche .g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 12px;margin-top:4px}
   #fiche .g div{font-size:11px;color:#8b97a6;text-transform:uppercase;letter-spacing:.05em}
+  img.logo{height:16px;max-width:48px;object-fit:contain;vertical-align:-2px;margin-right:7px;border-radius:3px;background:#fff;padding:1px 2px}
+  #fiche h2 img.logo{height:26px;max-width:80px;vertical-align:-3px;margin-right:10px}
+  #fiche .g a,#fiche .photo a{margin:0;padding:0;font-size:inherit}
+  #fiche .g a{color:#eef2f6;text-decoration:underline dotted;text-underline-offset:3px}
+  #fiche .photo{margin-top:12px;max-width:420px}
+  #fiche .photo img{width:100%;border-radius:10px;display:block}
+  #fiche .photo small{color:#8b97a6;font-size:11px}
+  #fiche .photo a{color:#8b97a6}
   #fiche .g b{display:block;font-size:18px;color:#eef2f6;text-transform:none;letter-spacing:0;font-variant-numeric:tabular-nums}
   #fiche a{color:#38bdf8;font-size:13px;margin-top:auto;padding-top:12px}
   #empty{color:#8b97a6;font-size:14px;margin-top:20px;line-height:1.5}
@@ -443,11 +451,44 @@
         var court = tj && (tj.deCode || tj.de) ? (tj.deCode || tj.de) + ' → ' + (tj.versCode || tj.vers) : a.type;
         t = esc([court, tj ? a.type : a.immat].filter(Boolean).join(' · '));
       }
-      d.innerHTML = '<div><div class="v">' + esc(nom(a)) + badges(a) + '</div><div class="t">' + t + '</div></div>' +
+      d.innerHTML = '<div><div class="v">' + logo(tj) + esc(nom(a)) + badges(a) + '</div><div class="t">' + t + '</div></div>' +
         '<div><div class="a">' + esc(fmtAlt(a) + fleche(a.vz)) + '</div><div class="d">' + a.dist + ' km · ' + (a.vit == null ? '—' : a.vit + ' km/h') + '</div></div>';
       d.addEventListener('click', function () { choisir(a.id); });
       L.appendChild(d);
     });
+  }
+  // logo de la compagnie (CDN d'images d'Aviasales, par code IATA ; caché s'il n'existe pas)
+  function logo(tj) {
+    if (!tj || !tj.cieIata || !/^[A-Z0-9]{2}$/.test(tj.cieIata)) return '';
+    return '<img class="logo" alt="" src="https://pics.avs.io/96/48/' + tj.cieIata + '.png" onerror="this.remove()">';
+  }
+  // photo de cet avion précis (planespotters.net, par code hex), une fois par avion
+  var photos = {};
+  function photo(a) {
+    var hex = (a.id || '').replace('~', '').toLowerCase();
+    if (!/^[0-9a-f]{6}$/.test(hex)) return;
+    var montre = function () {
+      var p = photos[hex], z = document.getElementById('photo');
+      if (!z || sel !== a.id || !p || !p.src) return;
+      z.innerHTML = '<a href="' + esc(p.lien) + '" target="_blank" rel="noopener"><img src="' + esc(p.src) + '" alt=""></a>' +
+        '<small>Photo © ' + esc(p.auteur) + ' · <a href="' + esc(p.lien) + '" target="_blank" rel="noopener">planespotters.net</a></small>';
+    };
+    if (photos[hex]) { montre(); return; }
+    photos[hex] = { attente: 1 };
+    fetch('https://api.planespotters.net/pub/photos/hex/' + hex)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        var ph = j && j.photos && j.photos[0];
+        photos[hex] = ph ? { src: (ph.thumbnail_large || ph.thumbnail || {}).src, lien: ph.link, auteur: ph.photographer } : {};
+        montre();
+      })
+      .catch(function () { photos[hex] = {}; });
+  }
+  // lien vers la page Wikipédia du type d'avion
+  function lienType(a) {
+    if (!a.type) return '—';
+    var q = a.desc || a.type;
+    return '<a href="https://fr.wikipedia.org/w/index.php?search=' + encodeURIComponent(q) + '" target="_blank" rel="noopener" title="' + esc(q) + ' sur Wikipédia">' + esc(a.type) + '</a>';
   }
   function fiche() {
     var a = tous.filter(function (x) { return x.id === sel; })[0];
@@ -460,13 +501,15 @@
     var cases = [
       ['Altitude', fmtAlt(a)], ['Vitesse', a.vit == null ? '—' : a.vit + ' km/h'], ['Vario', (a.vz > 0 ? '+' : '') + a.vz + ' m/s'],
       ['Distance', a.dist + ' km'], ['Direction', a.cap + '° ' + rose(a.cap)], ['Cap', a.route == null ? '—' : Math.round(a.route) + '°'],
-      ['Type', a.type || '—'], ['Immat.', a.immat || '—'], ['Transpondeur', a.squawk || '—']
+      ['Type', lienType(a), 1], ['Immat.', a.immat || '—'], ['Transpondeur', a.squawk || '—']
     ];
-    $('fc').innerHTML = '<h2>' + esc(nom(a)) + badges(a) + '</h2>' +
+    $('fc').innerHTML = '<h2>' + logo(tj) + esc(nom(a)) + badges(a) + '</h2>' +
       '<div class="cie">' + esc([tj && tj.cie, a.desc || a.rare].filter(Boolean).join(' · ') || ' ') + '</div>' +
       (a.liste ? '<div class="cie" style="color:#f9a8d4">★ ' + esc(a.liste) + '</div>' : '') + traj +
-      '<div class="g">' + cases.map(function (c) { return '<div>' + c[0] + '<b>' + esc(c[1]) + '</b></div>'; }).join('') + '</div>' +
+      '<div class="g">' + cases.map(function (c) { return '<div>' + c[0] + '<b>' + (c[2] ? c[1] : esc(c[1])) + '</b></div>'; }).join('') + '</div>' +
+      '<div class="photo" id="photo"></div>' +
       '<a href="https://globe.adsb.lol/?icao=' + encodeURIComponent(a.id) + '" target="_blank" rel="noopener">Suivre sur globe.adsb.lol ↗</a>';
+    photo(a);
   }
   function choisir(id) { sel = sel === id ? null : id; filtre(); liste(); }
 
@@ -548,7 +591,7 @@
             var o = fr.origin || {}, d = fr.destination || {};
             r = { de: o.municipality || o.name, deCode: o.iata_code || o.icao_code,
                   vers: d.municipality || d.name, versCode: d.iata_code || d.icao_code,
-                  cie: (fr.airline || {}).name };
+                  cie: (fr.airline || {}).name, cieIata: (fr.airline || {}).iata, cieIcao: (fr.airline || {}).icao };
           }
           routes[vol] = { t: Date.now(), r: r };
           tous.forEach(function (x) { if (x.vol === vol) x.trajet = r; });
