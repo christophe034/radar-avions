@@ -1,0 +1,70 @@
+# Radar avions (version autonome)
+
+Radar des avions autour d'un lieu, dans n'importe quel navigateur, sans PhoneBox et sans rien installer
+sur Windows : il suffit de PowerShell, présent sur tous les Windows.
+
+![Radar autour de Calais, fond sombre](docs/radar-calais.jpg)
+
+![Radar autour de Paris](docs/radar-paris.jpg)
+
+## Lancer
+
+1. Télécharger le dossier (bouton vert **Code** → **Download ZIP**, puis « Extraire tout »), et le copier où vous voulez (clé USB, OneDrive, PC du bureau…).
+2. Double-cliquer sur **`Lancer le radar.cmd`**. Une fenêtre « Radar avions » s'ouvre, puis le radar
+   s'affiche dans le navigateur (`http://localhost:8777/`).
+3. Au premier lancement, choisir le lieu : taper une ville ou une adresse puis **Chercher** (ou
+   Entrée), le bouton **Ma position**, ou entrer latitude et longitude à la main.
+   La recherche passe par Nominatim, le géocodeur d'OpenStreetMap.
+
+Fermer la fenêtre « Radar avions » arrête le radar.
+
+## Utilisation
+
+- **+ / −**, la molette ou les touches `+` et `-` : portée de 10 à 200 km.
+- **Sombre / Gris / Satellite / Relief / Plan / Sans carte** : fond de carte, un clic pour passer
+  au suivant (le choix est gardé).
+- **En vol / Tous / < 3 000 m / > 3 000 m** : quels avions afficher ; **max 32** : combien au plus.
+- Clic sur un avion (carte ou liste) : sa fiche (trajet, compagnie, altitude, vitesse…) et un lien
+  vers globe.adsb.lol. `Échap` ou ✕ pour revenir à la liste.
+- **⚙** : réglages. Les alertes signalent un avion bas tout près (< 5 km, < 1 500 m), un hélicoptère
+  à moins de 8 km, un appareil rare ou militaire à moins de 60 km, une urgence. Elles s'affichent
+  en haut de la page, et en notification Windows si l'onglet est caché et que vous l'avez autorisé.
+- Lien direct vers un lieu : `http://localhost:8777/?lat=43.6&lon=3.88&nom=Montpellier`.
+
+Couleurs : orange < 1 000 m, jaune < 3 000 m, vert < 7 000 m, bleu au-dessus, gris au sol, rouge urgence.
+
+## Comment ça marche
+
+| Fichier | Rôle |
+|---|---|
+| `index.html` | toute la page : carte, avions, liste, fiche, réglages (enregistrés dans le navigateur) |
+| `radar.ps1` | petit relais local : sert la page et va chercher les positions d'avions |
+| `Lancer le radar.cmd` | lance `radar.ps1` sans toucher aux réglages de sécurité de Windows |
+
+adsb.lol et adsb.fi n'acceptent pas les appels directs depuis une page web, d'où le relais.
+Celui-ci n'écoute que sur `localhost` (invisible depuis le réseau), ne sert que `index.html`, et garde
+chaque relevé 10 s pour que plusieurs onglets ne multiplient pas les appels.
+Options : `radar.ps1 -Port 8780 -SansNavigateur`.
+
+Sources, toutes gratuites et sans clé :
+- positions : [adsb.lol](https://adsb.lol) (ODbL), [adsb.fi](https://adsb.fi) en secours (usage
+  personnel, non commercial) ; un relevé toutes les 15 s ;
+- trajets et compagnies : [adsbdb.com](https://www.adsbdb.com), une recherche par vol et par heure ;
+- fonds de carte : tuiles [OpenStreetMap](https://www.openstreetmap.org/copyright) (Sombre, assombri
+  dans la page, et Plan), Esri (Gris, Satellite), [OpenTopoMap](https://opentopomap.org) (Relief).
+  Usage personnel et modéré uniquement, crédits affichés sous le radar.
+
+## Si ça ne marche pas
+
+- **« Relais injoignable »** : la fenêtre « Radar avions » a été fermée ; relancer `Lancer le radar.cmd`.
+- **« Le port 8777 est déjà pris »** : le radar tourne déjà ; le navigateur s'ouvre dessus.
+- **La fenêtre se ferme aussitôt** (PC d'entreprise) : l'exécution de scripts PowerShell est peut-être
+  bloquée par l'administrateur ; dans ce cas, pas de solution sans son accord.
+- **Ouvrir `index.html` directement** (double-clic) ne suffit pas : la page a besoin du relais.
+
+Il existe aussi en version page PhoneBox (écran de bureau sur un vieux téléphone) :
+[phonebox-plane-radar](https://github.com/christophe034/phonebox-plane-radar).
+
+## Licence
+
+MIT (voir `LICENSE`). Données : avions © adsb.lol / adsb.fi (ODbL), trajets adsbdb.com, cartes © contributeurs OpenStreetMap, Esri, OpenTopoMap.
