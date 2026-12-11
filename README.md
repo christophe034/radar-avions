@@ -33,7 +33,8 @@ Fermer la fenêtre « Radar avions » arrête le radar.
   nouveau centre. Le bouton **⌂** (ou la touche `Origine`) revient au lieu des réglages, qui ne change pas.
 - Clic sur un avion (carte ou liste) : sa fiche (trajet, compagnie, altitude, vitesse…), **la photo
   de cet avion précis** quand planespotters.net en a une, avec la même immatriculation (clic : la page
-  de la photo), et un lien vers globe.adsb.lol. Le **type** (A320, B38M…) mène à sa fiche technique sur
+  de la photo), et un lien vers globe.adsb.lol. Les **aéroports de départ et d'arrivée** sont cliquables : la carte
+  y va et ouvre leur fiche (avec le pays). Le **type** (A320, B38M…) mène à sa fiche technique sur
   [SKYbrary](https://skybrary.aero) (Eurocontrol, en anglais) ; le petit **W** à côté, à sa page
   Wikipédia quand la désignation complète est connue.
 - **Aéroports** : ceux qui ont un code IATA (MPL, CDG…) sont entourés et nommés en ambre, avec

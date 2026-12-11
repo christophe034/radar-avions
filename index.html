@@ -47,6 +47,8 @@
   #fiche h2{margin:0;font-size:28px;line-height:1.1}
   #fiche .cie{color:#8b97a6;font-size:14px;margin-top:3px}
   #fiche .traj{font-size:19px;margin:12px 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  #fiche .traj .apt{cursor:pointer;border-bottom:1px dotted #8b97a6}
+  #fiche .traj .apt:hover{color:#fbbf24;border-color:#fbbf24}
   #fiche .traj small{color:#8b97a6;font-size:12px}
   #fiche .g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 12px;margin-top:4px}
   #fiche .g div{font-size:11px;color:#8b97a6;text-transform:uppercase;letter-spacing:.05em}
@@ -142,7 +144,7 @@
         <li><b>+ / −</b>, molette, <kbd>+</kbd> <kbd>-</kbd> : portée de 3 à 450 km</li>
         <li><b>Clic droit maintenu</b> : faire glisser la carte</li>
         <li><b>⌂</b> ou <kbd>Origine</kbd> : revenir au lieu des réglages</li>
-        <li><b>Clic sur un avion</b> (carte ou liste) : sa fiche, photo, trajet ; le type mène à sa fiche technique</li>
+        <li><b>Clic sur un avion</b> (carte ou liste) : sa fiche, photo, trajet ; le type mène à sa fiche technique ; départ et arrivée cliquables</li>
         <li><b>Clic sur un aéroport</b> (cercle ambre) : codes, pistes, liens</li>
         <li><kbd>Échap</kbd> ou ✕ : fermer la fiche</li>
       </ul>
@@ -294,7 +296,7 @@
     AERO.charge = cle;
     try {
       var m = JSON.parse(localStorage.getItem(CLE + '.aeroports') || 'null');
-      if (m && m.v === 5 && m.cle === cle && Date.now() - m.t < 30 * 86400000) { AERO.cle = cle; AERO.lat = la0; AERO.lon = lo0; AERO.aero = m.aero; AERO.pistes = m.pistes; AERO.charge = ''; return; }
+      if (m && m.v === 6 && m.cle === cle && Date.now() - m.t < 30 * 86400000) { AERO.cle = cle; AERO.lat = la0; AERO.lon = lo0; AERO.aero = m.aero; AERO.pistes = m.pistes; AERO.charge = ''; return; }
     } catch (e) { }
     var kxx = 111.32 * Math.cos(R.lat * Math.PI / 180);
     function pres(la, lo, r) { var dx = (lo - R.lon) * kxx, dy = (la - R.lat) * 111.32; return dx * dx + dy * dy < r * r; }
@@ -311,7 +313,7 @@
         var nom = c[3].replace(/\s*(international\s+)?(airport|aerodrome|airfield|air base)\s*$/i, '')
                       .replace(/^(a[ée]roport|a[ée]rodrome|base a[ée]rienne)( international)?( de la| de l'| de| d'| du| des)?\s*/i, '');
         aero.push([la, lo, code, nom, grand, { nom: c[3], type: type, alt: c[6] ? Math.round(c[6] * 0.3048) : null,
-          ville: c[10], regulier: c[11] === 'yes', icao: c[12] || c[14], iata: iata, site: c[16], wiki: c[17], pistes: [] }]);
+          ville: c[10], pays: c[8], regulier: c[11] === 'yes', icao: c[12] || c[14], iata: iata, site: c[16], wiki: c[17], pistes: [] }]);
         garde[c[0]] = aero[aero.length - 1][5]; centre[c[0]] = [la, lo];
       });
       lignesCsv(f[1], function (c) {                   // id airport_ref … length width … closed le_ident le_lat le_lon le_elev le_cap … he_lat he_lon
@@ -330,7 +332,7 @@
       });
       AERO.cle = cle; AERO.lat = la0; AERO.lon = lo0; AERO.aero = aero; AERO.pistes = pistes; AERO.echecs = 0; AERO.charge = '';
       if (/^apt:/.test(sel)) liste();                // fiche d'aéroport demandée par une recherche
-      try { localStorage.setItem(CLE + '.aeroports', JSON.stringify({ v: 5, cle: cle, t: Date.now(), aero: aero, pistes: pistes })); } catch (e) { }
+      try { localStorage.setItem(CLE + '.aeroports', JSON.stringify({ v: 6, cle: cle, t: Date.now(), aero: aero, pistes: pistes })); } catch (e) { }
     }).catch(function () {                             // réseau absent : on réessaie, de plus en plus espacé
       AERO.charge = ''; AERO.echecs = (AERO.echecs || 0) + 1;
       setTimeout(chargerAeroports, Math.min(600000, 30000 * AERO.echecs));
@@ -798,6 +800,10 @@
   var TYPES_AERO = { large_airport: 'Grand aéroport', medium_airport: 'Aéroport', small_airport: 'Aérodrome' };
   var SOLS = { ASP: 'asphalte', ASPH: 'asphalte', CON: 'béton', CONC: 'béton', GRS: 'herbe', GRASS: 'herbe', TURF: 'herbe',
                GRE: 'gravier', GVL: 'gravier', paved: 'revêtue', unpaved: 'non revêtue', grass: 'herbe', DIRT: 'terre', WATER: 'eau' };
+  var pays = null;
+  function nomPays(c) {                                  // code ISO -> « Arabie saoudite »
+    try { pays = pays || new Intl.DisplayNames(['fr'], { type: 'region' }); return pays.of(c) || c; } catch (e) { return c; }
+  }
   function ficheAero() {
     var code = sel.slice(4), v = AERO.aero.filter(function (x) { return x[2] === code; })[0];
     if (!v && AERO.charge) { $('list').style.display = 'none'; $('fiche').style.display = 'flex'; $('fc').innerHTML = '<div class="cie">Chargement des aéroports…</div>'; return; }
@@ -818,7 +824,7 @@
     }).join('');
     var wiki = i.wiki || 'https://fr.wikipedia.org/w/index.php?search=' + encodeURIComponent(i.nom || code);
     $('fc').innerHTML = '<h2>' + esc(code) + ' <small style="font-size:15px;color:#fbbf24">' + esc(TYPES_AERO[i.type] || 'Aérodrome') + '</small></h2>' +
-      '<div class="cie">' + esc(i.nom || v[3]) + (i.ville ? ' · ' + esc(i.ville) : '') + '</div>' +
+      '<div class="cie">' + esc(i.nom || v[3]) + (i.ville ? ' · ' + esc(i.ville) : '') + (i.pays ? ' · ' + esc(nomPays(i.pays)) : '') + '</div>' +
       '<div class="g" style="margin-top:12px">' + cases.map(function (c) { return '<div>' + c[0] + '<b>' + esc(String(c[1])) + '</b></div>'; }).join('') + '</div>' +
       (pistes ? '<div class="pistes">' + pistes + '</div>' : '') +
       '<div class="liens">' +
@@ -834,7 +840,12 @@
     $('list').style.display = 'none';
     var F = $('fiche'); F.style.display = 'flex'; F.style.setProperty('--c', couleur(a));
     var tj = a.trajet;
-    var traj = tj ? '<div class="traj"><span>' + esc(tj.de || '?') + ' <small>' + esc(tj.deCode || '') + '</small></span><span>→</span><span>' + esc(tj.vers || '?') + ' <small>' + esc(tj.versCode || '') + '</small></span></div>'
+    function bout(ville, code, pos, nomComplet) {          // cliquable : la carte va à l'aéroport
+      var h = esc(ville || '?') + ' <small>' + esc(code || '') + '</small>';
+      if (!code || !pos || pos[0] == null) return '<span>' + h + '</span>';
+      return '<span class="apt" data-code="' + esc(code) + '" data-lat="' + pos[0] + '" data-lon="' + pos[1] + '" title="' + esc(nomComplet || '') + ' — voir sur la carte">' + h + '</span>';
+    }
+    var traj = tj ? '<div class="traj">' + bout(tj.de, tj.deCode, tj.dePos, tj.deNom) + '<span>→</span>' + bout(tj.vers, tj.versCode, tj.versPos, tj.versNom) + '</div>'
       : '<div class="traj"><small>Trajet inconnu</small></div>';
     var cases = [
       ['Altitude', fmtAlt(a)], ['Vitesse', a.vit == null ? '—' : a.vit + ' km/h'], ['Vario', (a.vz > 0 ? '+' : '') + a.vz + ' m/s'],
@@ -962,6 +973,8 @@
             var o = fr.origin || {}, d = fr.destination || {};
             r = { de: o.municipality || o.name, deCode: o.iata_code || o.icao_code,
                   vers: d.municipality || d.name, versCode: d.iata_code || d.icao_code,
+                  dePos: [o.latitude, o.longitude], deNom: [o.name, o.country_name].filter(Boolean).join(' · '),
+                  versPos: [d.latitude, d.longitude], versNom: [d.name, d.country_name].filter(Boolean).join(' · '),
                   cie: (fr.airline || {}).name, cieIata: (fr.airline || {}).iata, cieIcao: (fr.airline || {}).icao };
           }
           routes[vol] = { t: Date.now(), r: r };
@@ -1218,6 +1231,12 @@
   }
   $('maison').addEventListener('click', allerMaison);
   cv.addEventListener('wheel', function (e) { e.preventDefault(); zoom(e.deltaY > 0 ? 1 : -1); }, { passive: false });
+  $('fc').addEventListener('click', function (e) {     // départ / arrivée : aller à l'aéroport et ouvrir sa fiche
+    var s = e.target.closest('.apt'); if (!s) return;
+    if (portee() > 55) { iPortee = PORTEES.indexOf(55); memoVue(); }
+    suivi = null; sel = 'apt:' + s.dataset.code;
+    allerA(+s.dataset.lat, +s.dataset.lon, s.dataset.code);
+  });
   $('fermer').addEventListener('click', function () { sel = null; suivi = null; liste(); });
   $('plus').addEventListener('click', function () { zoom(-1); });
   $('moins').addEventListener('click', function () { zoom(1); });
