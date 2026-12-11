@@ -673,17 +673,35 @@
     tous.sort(function (a, b) { return a.dist - b.dist; });
     filtre();
   }
+  // Altitude barométrique : calculée pour 1013,25 hPa. Sous l'altitude de transition (≈ 6 000 ft) les pilotes
+  // règlent le QNH local ; on corrige avec celui de l'avion, sinon avec celui des avions bas voisins
+  // (≈ 8,3 m par hPa), et une altitude sous 0 m devient 0 m.
+  var TRANSITION_FT = 6000;
+  function qnhLocal(liste) {
+    var q = liste.filter(function (a) { return typeof a.alt_baro === 'number' && a.alt_baro < TRANSITION_FT && a.nav_qnh > 940 && a.nav_qnh < 1060; })
+                 .map(function (a) { return a.nav_qnh; }).sort(function (x, y) { return x - y; });
+    return q.length ? q[Math.floor(q.length / 2)] : null;
+  }
+  function altCorrigee(a, qLocal) {
+    var ft = a.alt_baro;
+    if (typeof ft !== 'number') return a.alt_geom == null ? null : Math.max(0, Math.round(a.alt_geom * 0.3048));
+    var m = ft * 0.3048;
+    if (ft < TRANSITION_FT) {
+      var q = a.nav_qnh > 940 && a.nav_qnh < 1060 ? a.nav_qnh : qLocal;
+      if (q) m += (q - 1013.25) * 8.3;
+    }
+    return Math.max(0, Math.round(m));
+  }
   function traite(data) {
-    var avions = [];
+    var avions = [], qLocal = qnhLocal(data.ac || data.aircraft || []);
     (data.ac || data.aircraft || []).forEach(function (a) {
       if (a.lat == null || a.lon == null) return;
       var altb = a.alt_baro, sol = altb === 'ground';
-      var ft = sol ? 0 : (typeof altb === 'number' ? altb : a.alt_geom);
       var dc = distanceCap(a.lat, a.lon), squawk = a.squawk || '';
       avions.push({
         id: a.hex || '', vol: (a.flight || '').trim(), immat: a.r || '', type: a.t || '', desc: a.desc || '',
         lat: a.lat, lon: a.lon,
-        alt: ft == null ? null : Math.round(ft * 0.3048), sol: sol,
+        alt: sol ? 0 : altCorrigee(a, qLocal), sol: sol,
         vit: a.gs == null ? null : Math.round(a.gs * 1.852), route: a.track == null ? null : a.track,
         vz: Math.round((a.baro_rate || a.geom_rate || 0) * 0.0508) / 10,
         dist: Math.round(dc[0] * 10) / 10, cap: Math.round(dc[1]), squawk: squawk,
