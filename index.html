@@ -36,7 +36,8 @@
   #lieu{font-size:13px;color:#cbd5e1}
   #etat{font:600 11px inherit;font-family:inherit;padding:2px 8px;border-radius:9px;letter-spacing:.05em}
   #sub{font-size:13px;color:#8b97a6}
-  #list{flex:1;display:flex;flex-direction:column;gap:5px;overflow:hidden}
+  #list{flex:1;min-height:0;display:flex;flex-direction:column;gap:5px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(148,163,184,.35) transparent}
+  #list>*{flex:0 0 auto}
   .r{display:grid;grid-template-columns:1fr auto;align-items:center;background:rgba(255,255,255,.05);border-radius:10px;padding:6px 10px;border-left:4px solid var(--c);cursor:pointer}
   .r:hover{background:rgba(255,255,255,.09)}
   .r .v{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -785,10 +786,10 @@
       return;
     }
     if (!vus.length) { L.innerHTML = '<div id="empty">Ciel vide pour ces réglages.</div>'; return; }
-    var rows = Math.max(1, Math.floor(L.clientHeight / 52));
+    var haut = L.scrollTop;                    // tous les avions ; ceux du bas en faisant défiler la liste
     L.innerHTML = '';
     var large = L.clientWidth >= 520;          // assez de place : villes en entier et compagnie
-    vus.slice(0, rows).forEach(function (a) {
+    vus.forEach(function (a) {
       var d = document.createElement('div'); d.className = 'r'; d.style.setProperty('--c', couleur(a));
       var tj = a.trajet, t;
       if (tj && (tj.deCode || tj.de) && large) {
@@ -803,6 +804,7 @@
       d.addEventListener('click', function () { choisir(a.id); });
       L.appendChild(d);
     });
+    L.scrollTop = haut;
   }
   // logo de la compagnie (CDN d'images d'Aviasales, par code IATA ; caché s'il n'existe pas)
   function logo(tj) {
@@ -902,6 +904,7 @@
       ['Distance', a.dist + ' km'], ['Direction', a.cap + '° ' + rose(a.cap)], ['Cap', a.route == null ? '—' : Math.round(a.route) + '°'],
       ['Type', lienType(a), 1], ['Immat.', a.immat || '—'], ['Transpondeur', a.squawk || '—']
     ];
+    var hautF = F.dataset.id === sel ? F.scrollTop : 0; F.dataset.id = sel;   // même avion : la fiche reste où on l'a fait défiler
     $('fc').innerHTML = '<h2>' + logo(tj) + esc(nom(a)) + badges(a) + '</h2>' +
       '<div class="cie">' + esc([tj && tj.cie, a.desc || a.rare].filter(Boolean).join(' · ') || ' ') + '</div>' +
       (a.liste ? '<div class="cie" style="color:#f9a8d4">★ ' + esc(a.liste) + '</div>' : '') + traj +
@@ -909,6 +912,7 @@
       '<div class="photo" id="photo"></div>' +
       '<a href="https://globe.adsb.lol/?icao=' + encodeURIComponent(a.id) + '" target="_blank" rel="noopener">Suivre sur globe.adsb.lol ↗</a>';
     photo(a);
+    F.scrollTop = hautF;
   }
   function choisir(id) { sel = sel === id ? null : id; filtre(); liste(); }
 
