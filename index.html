@@ -98,11 +98,19 @@
   #reg .note{font-size:12px;color:#8b97a6;margin-top:6px;min-height:16px}
   /* écran en hauteur (téléphone, fenêtre étroite) : radar au-dessus, liste dessous */
   @media (max-aspect-ratio: 1/1){
-    #w{flex-direction:column}
-    #radar{height:auto;width:100%;max-width:none;max-height:62vh;align-self:center;aspect-ratio:1/1}
-    #alerte{top:auto;bottom:52px;font-size:13px;max-width:92%}
-    #credits{top:100%;bottom:auto;left:0;right:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    #side{margin-top:8px}
+    #w{flex-direction:column;gap:6px}
+    /* boutons autour du radar (pas dessus), alerte juste au-dessus de la recherche */
+    #radar{height:auto;width:100%;max-width:none;aspect-ratio:auto;display:grid;flex:0 0 auto;
+      grid-template-columns:auto 1fr auto;grid-template-areas:"hg . hd" "cv cv cv" "bd bd bd" "cr cr cr" "al al al";row-gap:6px}
+    #radar canvas{grid-area:cv;width:100%;height:auto;aspect-ratio:1/1;max-height:calc(100vh - 300px);justify-self:center}
+    .btns{position:static}
+    .btns.hg{grid-area:hg;flex-direction:row}
+    .btns.hd{grid-area:hd}
+    .btns.bd{grid-area:bd;justify-content:center}
+    #credits{grid-area:cr;position:static;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #alerte{grid-area:al;position:static;transform:none;max-width:none;font-size:14px;padding:8px 14px}
+    #side{margin-top:4px;min-height:0}
+    #fiche{overflow-y:auto}
   }
 </style>
 </head>
