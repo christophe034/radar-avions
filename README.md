@@ -21,7 +21,7 @@ Fermer la fenêtre « Radar avions » arrête le radar.
 ## Utilisation
 
 - **+ / −**, la molette ou les touches `+` et `-` : portée de 3 à 450 km (450 km : limite des sources).
-- **Sombre / Gris / Satellite / Relief / Plan / Sans carte** : fond de carte, un clic pour passer
+- **Sombre / Gris / Satellite / Relief / Plan / Contours** : fond de carte, un clic pour passer
   au suivant (le choix est gardé).
 - **En vol / Tous / < 3 000 m / > 3 000 m** : quels avions afficher ; **max 32** : combien au plus.
 - **Clic droit maintenu** sur la carte : on la fait glisser, les avions sont recherchés autour du
@@ -68,6 +68,8 @@ Sources, toutes gratuites et sans clé :
 - logos des compagnies : `pics.avs.io` (images d'Aviasales), par code de compagnie ;
 - photo d'un avion : [planespotters.net](https://www.planespotters.net), par son code hex, seulement
   quand vous ouvrez sa fiche ;
+- fond **Contours** : côtes, lacs et frontières de [Natural Earth](https://www.naturalearthdata.com)
+  (domaine public, 1/10 M, ≈ 17 Mo lus seulement quand ce fond est choisi) ;
 - aéroports et pistes : [OurAirports](https://ourairports.com/data/) (domaine public), deux fichiers
   (≈ 17 Mo) lus une fois par lieu ; ce qui est à moins de 150 km est gardé 30 jours dans le navigateur ;
 - fonds de carte : tuiles [OpenStreetMap](https://www.openstreetmap.org/copyright) (Sombre, assombri

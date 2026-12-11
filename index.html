@@ -311,7 +311,7 @@
       url: function (z, x, y) { return 'https://' + 'abc'[(x + y) % 3] + '.tile.opentopomap.org/' + z + '/' + x + '/' + y + '.png'; } },
     { id: 'clair', n: 'Plan', max: 18, voile: .3, credit: OSM,
       url: function (z, x, y) { return 'https://tile.openstreetmap.org/' + z + '/' + x + '/' + y + '.png'; } },
-    { id: 'aucun', n: 'Sans carte', voile: 0, credit: '' }
+    { id: 'aucun', n: 'Contours', voile: 0, credit: 'contours Natural Earth' }
   ], iFond = 0;
   try { var f0 = JSON.parse(localStorage.getItem(CLE + '.vue') || '{}').fond; FONDS.forEach(function (f, i) { if (f.id === f0) iFond = i; }); } catch (e) { }
   function majFond() {
@@ -355,8 +355,64 @@
     cles.slice(0, cles.length - 250).forEach(function (k) { delete tuiles[k]; });
     nbTuiles = Object.keys(tuiles).length;
   }
+  // ------------------------------------------------------------------ contours (fond « Sans carte »)
+  // Côtes, lacs et frontières de Natural Earth (domaine public, échelle 1/10 M) : trois fichiers lus
+  // seulement quand ce fond est choisi, gardant ce qui est à moins de 600 km ; rechargés au-delà de 250 km.
+  var CONT = { lignes: [] };
+  var NE = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/';
+  function chargerContours() {
+    if (CONT.charge || CONT.lat != null && Math.hypot((R.lat - CONT.lat) * 111.32, (R.lon - CONT.lon) * kx) < 250) return;
+    var la0 = R.lat, lo0 = R.lon, dLa = 600 / 111.32, dLo = 600 / (111.32 * Math.max(.1, Math.cos(la0 * Math.PI / 180)));
+    function dedans(c) { return Math.abs(c[1] - la0) < dLa && Math.abs(c[0] - lo0) < dLo; }
+    CONT.charge = 1;
+    var sortes = [['ne_10m_coastline', 'cote'], ['ne_10m_lakes', 'lac'], ['ne_10m_admin_0_boundary_lines_land', 'frontiere']];
+    Promise.all(sortes.map(function (s) { return fetch(NE + s[0] + '.geojson').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }))
+      .then(function (fichiers) {
+        var lignes = [];
+        fichiers.forEach(function (gj, i) {
+          (gj.features || []).forEach(function (f) {
+            var g = f.geometry; if (!g) return;
+            var parties = g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' || g.type === 'Polygon' ? g.coordinates
+                        : g.type === 'MultiPolygon' ? [].concat.apply([], g.coordinates) : [];
+            parties.forEach(function (pts) {
+              var cur = null, prec = null;              // coupe la ligne à la zone gardée, saute les points à < 150 m
+              pts.forEach(function (c) {
+                if (!dedans(c)) { if (cur && cur.length > 1) lignes.push(cur); cur = null; return; }
+                if (!cur) { cur = [sortes[i][1]]; prec = null; }
+                if (prec && Math.abs(c[0] - prec[0]) < 0.002 && Math.abs(c[1] - prec[1]) < 0.0013) return;
+                cur.push(+c[1].toFixed(4), +c[0].toFixed(4)); prec = c;
+              });
+              if (cur && cur.length > 3) lignes.push(cur);
+            });
+          });
+        });
+        CONT.lignes = lignes; CONT.lat = la0; CONT.lon = lo0; CONT.charge = 0;
+      })
+      .catch(function () { CONT.charge = 0; CONT.lat = null; setTimeout(function () { if (FONDS[iFond].id === 'aucun') chargerContours(); }, 60000); });
+  }
+  var STYLES_CONT = { cote: ['rgba(148,163,184,.6)', 1.3, []], lac: ['rgba(96,165,250,.45)', 1, []], frontiere: ['rgba(148,163,184,.35)', 1, [5, 4]] };
+  function contours(X, Y) {
+    chargerContours();
+    var lim = portee() * 1.1;
+    Object.keys(STYLES_CONT).forEach(function (sorte) {
+      var st = STYLES_CONT[sorte];
+      ctx.strokeStyle = st[0]; ctx.lineWidth = st[1]; ctx.setLineDash(st[2]); ctx.lineJoin = 'round';
+      ctx.beginPath();
+      CONT.lignes.forEach(function (l) {
+        if (l[0] !== sorte) return;
+        var dehors = true, i, p;
+        for (i = 1; i < l.length; i += 2) { p = km(l[i], l[i + 1]); if (Math.abs(p[0]) < lim && Math.abs(p[1]) < lim) { dehors = false; break; } }
+        if (dehors) return;
+        for (i = 1; i < l.length; i += 2) { p = km(l[i], l[i + 1]); if (i === 1) ctx.moveTo(X(p), Y(p)); else ctx.lineTo(X(p), Y(p)); }
+      });
+      ctx.stroke();
+    });
+    ctx.setLineDash([]);
+  }
+
   function fond(X, Y, dpr, kParPx) {
     var f = FONDS[iFond];
+    if (f.id === 'aucun') { contours(X, Y); return; }
     if (!f.url) return;
     // niveau de zoom des tuiles : un pixel de tuile ≈ un pixel d'écran
     var kmParPxEcran = 1 / (kParPx * dpr);
@@ -406,6 +462,7 @@
     AERO.aero.forEach(function (v) {
       var grand = v[4] === 1;
       if (!grand && portee() > 55) return;                     // petits aérodromes : seulement de près
+      if (portee() > 200 && (v[5] || {}).type !== 'large_airport') return;   // de très loin : les grands seulement
       var p = km(v[0], v[1]), x = X(p), y = Y(p);
       if (Math.abs(p[0]) > portee() * 1.1 || Math.abs(p[1]) > portee() * 1.1) return;
       ctx.strokeStyle = grand ? '#fbbf24' : 'rgba(251,191,36,.6)'; ctx.lineWidth = grand ? 2 : 1.5;
