@@ -38,7 +38,7 @@ Puis lancer **Radar avions** et choisir le lieu comme sur PC. Une version déjà
 met à jour par Obtainium sans désinstaller (même signature).
 
 Au doigt : **un doigt** fait glisser la carte, **deux doigts** pincent pour la portée, un appui choisit
-un avion ou un aéroport ; les **jumelles** (à droite, sous ?) : tenez le téléphone droit et visez un
+un avion ou un aéroport ; les **jumelles** (en haut, à côté de ⚙) : tenez le téléphone droit et visez un
 avion dans le ciel, l'appli dit lequel c'est (indicatif, trajet, altitude, distance) grâce à la boussole
 et à l'inclinaison du téléphone ; sinon elle indique où tourner (« ← à gauche 12°, ↑ plus haut 8° »).
 La boussole a parfois besoin d'un « 8 » dessiné avec le téléphone pour se caler ; **◎** centre la carte sur ta position (à sa place, ⌂ ramène ensuite au lieu choisi) ; en haut, trois pastilles changent le fond, le filtre et le nombre d'avions

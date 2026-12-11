@@ -195,7 +195,7 @@
     .btns.hg{position:relative;z-index:3}                 /* au-dessus de la rangée des pastilles */
     #ici,#maison{position:absolute;left:44px;top:0}        /* ◎ ou ⌂ à droite du +, hors du radar */
     .btns.hd{grid-row:1/3;grid-column:3;align-self:start;flex-direction:column}
-    .btns.bd,.colD .btns.bd{grid-row:1;grid-column:2;justify-content:center;flex-direction:row}
+    .btns.bd,.colD .btns.bd{grid-row:1;grid-column:2;justify-content:flex-end;flex-direction:row}
     .btns.bd .b{width:38px;padding:0}
     .b .ico{display:inline-flex}
     .b .t{display:none}
@@ -222,12 +222,12 @@
     <div class="btns hd">
       <div class="b" id="regler" title="Réglages : lieu, alertes, langue, thème">⚙</div>
       <div class="b" id="aideB" title="Aide (touche ?)">?</div>
-      <div class="b" id="jumB" title="Jumelles : visez un avion avec le téléphone" style="display:none"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="6.5" cy="15.5" r="4"/><circle cx="17.5" cy="15.5" r="4"/><path d="M10.5 15.5h3M4 12l2-7h3l1 6M20 12l-2-7h-3l-1 6"/></svg></div>
     </div>
     <div class="btns bd">
       <div class="b" id="fond" title="Fond de carte (clic : suivant)">Sombre</div>
       <div class="b" id="filtre" title="Quels avions afficher">Tous</div>
       <div class="b" id="max" title="Nombre maximum d'avions">max 32</div>
+      <div class="b" id="jumB" title="Jumelles : visez un avion avec le téléphone" style="display:none"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="6.5" cy="15.5" r="4"/><circle cx="17.5" cy="15.5" r="4"/><path d="M10.5 15.5h3M4 12l2-7h3l1 6M20 12l-2-7h-3l-1 6"/></svg></div>
     </div>
     </div>
     <div id="credits">Avions <a href="https://adsb.lol" target="_blank" rel="noopener">adsb.lol</a> · trajets adsbdb · carte © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a></div>
