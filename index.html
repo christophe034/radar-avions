@@ -111,7 +111,7 @@
     .btns{position:static;z-index:2}
     .btns.hg{grid-row:1/3;grid-column:1;align-self:start;flex-direction:column}
     .btns.hg{position:relative;z-index:3}                 /* au-dessus de la rangée des pastilles */
-    #maison{position:absolute;left:44px;top:0}             /* ⌂ à droite du +, hors du radar */
+    #ici,#maison{position:absolute;left:44px;top:0}        /* ◎ ou ⌂ à droite du +, hors du radar */
     .btns.hd{grid-row:1/3;grid-column:3;align-self:start;flex-direction:column}
     .btns.bd{grid-row:1;grid-column:2;justify-content:center}
     .btns.bd .b{width:38px;padding:0}
@@ -133,6 +133,7 @@
     <div class="btns hg">
       <div class="b" id="plus" title="Zoom avant (molette, touche +)">+</div>
       <div class="b" id="moins" title="Zoom arrière (molette, touche −)">−</div>
+      <div class="b" id="ici" title="Centrer sur ma position"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/></svg></div>
       <div class="b" id="maison" title="Revenir au lieu choisi (touche Origine)" style="display:none">⌂</div>
     </div>
     <div class="btns hd">
@@ -180,6 +181,7 @@
       <ul>
         <li><b>Fond</b> : Sombre, Gris, Satellite, Relief, Plan, Contours (mer, lacs, frontières)</li>
         <li><b>Filtre</b> : En vol, Tous, &lt; 3 000 m, &gt; 3 000 m</li>
+        <li><b>◎</b> : centrer sur ma position ; à sa place, <b>⌂</b> ramène ensuite au lieu choisi</li>
         <li>Sur téléphone, fond, filtre et nombre d'avions sont les trois pastilles du haut ; un appui affiche le choix</li>
         <li><b>max</b> : nombre d'avions affichés (8 à 128)</li>
       </ul>
@@ -761,6 +763,7 @@
     var e = $('etat');
     $('lieu').textContent = deplace() ? '· ' + (nomVue || 'carte déplacée') + (R.nom ? ' (⌂ ' + R.nom + ')' : '') : R.nom ? '· ' + R.nom : '';
     $('maison').style.display = deplace() ? '' : 'none';
+    $('ici').style.display = deplace() ? 'none' : '';      // même place : ◎ au lieu choisi, ⌂ ailleurs
     if (!maj) {
       e.textContent = erreur ? 'HORS LIGNE' : 'EN ATTENTE';
       e.style.background = erreur ? '#7f1d1d' : '#334155'; e.style.color = erreur ? '#fecaca' : '#cbd5e1';
@@ -1328,6 +1331,16 @@
     R.lat = maison.lat; R.lon = maison.lon; centre(); recalcule(); releve(); liste();
   }
   $('maison').addEventListener('click', allerMaison);
+  // ◎ : centre la vue sur la position du téléphone (le lieu choisi reste celui du ⌂)
+  $('ici').addEventListener('click', function () {
+    if (!navigator.geolocation) { bulle('Position non disponible'); return; }
+    bulle('Recherche de la position…');
+    navigator.geolocation.getCurrentPosition(function (p) {
+      suivi = null;
+      allerA(p.coords.latitude, p.coords.longitude, 'ma position');
+      bulle('Ma position (à ' + Math.round(p.coords.accuracy) + ' m près)');
+    }, function (e) { bulle('Position refusée ou introuvable'); }, { timeout: 15000, maximumAge: 60000 });
+  });
   cv.addEventListener('wheel', function (e) { e.preventDefault(); zoom(e.deltaY > 0 ? 1 : -1); }, { passive: false });
   $('fc').addEventListener('click', function (e) {     // départ / arrivée : aller à l'aéroport et ouvrir sa fiche
     var s = e.target.closest('.apt'); if (!s) return;

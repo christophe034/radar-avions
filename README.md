@@ -30,7 +30,7 @@ elle marche en 4G comme en Wi-Fi.
 3. Lancer **Radar avions** et choisir le lieu comme sur PC.
 
 Au doigt : **un doigt** fait glisser la carte, **deux doigts** pincent pour la portée, un appui choisit
-un avion ou un aéroport ; en haut, trois pastilles changent le fond, le filtre et le nombre d'avions
+un avion ou un aéroport ; **◎** centre la carte sur ta position (à sa place, ⌂ ramène ensuite au lieu choisi) ; en haut, trois pastilles changent le fond, le filtre et le nombre d'avions
 (le choix s'affiche un instant) ; le bouton **Retour** ferme la fiche (ou l'aide, les réglages), puis revient
 au lieu, puis quitte. Android 5 et plus récents (les très vieux navigateurs intégrés, comme celui des
 Xperia E5, ne font pas tourner la page).
