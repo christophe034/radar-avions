@@ -101,6 +101,23 @@
   #reg .actions .b{height:36px}
   #reg .b.p{background:#0369a1;border-color:#0ea5e9}
   #reg .note{font-size:12px;color:#8b97a6;margin-top:6px;min-height:16px}
+  /* téléphone couché (écran large mais bas) : boutons en colonnes de part et d'autre du radar */
+  @media (min-aspect-ratio: 1/1) and (max-height: 560px){
+    #w{gap:10px;padding:6px 10px}
+    #radar{height:100%;max-width:none;aspect-ratio:auto;display:grid;flex:0 0 auto;
+      grid-template-columns:auto auto auto;grid-template-rows:minmax(0,1fr) auto;column-gap:6px;row-gap:2px}
+    #radar canvas{grid-row:1;grid-column:2;height:100%;width:auto;aspect-ratio:1/1;min-height:0}
+    .btns{position:static}
+    .btns.hg{grid-row:1;grid-column:1;flex-direction:column;align-self:start}
+    .btns.hd{grid-row:1;grid-column:3;flex-direction:column;align-self:start}
+    .btns.bd{grid-row:1;grid-column:3;flex-direction:column;align-self:end}
+    .btns.bd .b{width:38px;padding:0}
+    .b .ico{display:inline-flex}
+    .b .t{display:none}
+    #credits{grid-row:2;grid-column:1/-1;position:static;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #alerte{max-width:70%;font-size:13px;padding:6px 12px}
+    #bulle{display:block}
+  }
   /* écran en hauteur (téléphone, fenêtre étroite) : radar au-dessus, liste dessous */
   @media (max-aspect-ratio: 1/1){
     #w{flex-direction:column;gap:6px}
