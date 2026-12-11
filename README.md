@@ -23,17 +23,17 @@ Fermer la fenêtre « Radar avions » arrête le radar.
 - **+ / −**, la molette ou les touches `+` et `-` : portée de 3 à 450 km (450 km : limite des sources).
 - **Sombre / Gris / Satellite / Relief / Plan / Contours** : fond de carte, un clic pour passer
   au suivant (le choix est gardé).
-- **En vol / Tous / < 3 000 m / > 3 000 m** : quels avions afficher ; **max 32** : combien au plus.
+- **En vol / Tous / < 3 000 m / > 3 000 m** : quels avions afficher ; **max 32** : combien au plus (8 à 128).
 - **Clic droit maintenu** sur la carte : on la fait glisser, les avions sont recherchés autour du
   nouveau centre. Le bouton **⌂** (ou la touche `Origine`) revient au lieu des réglages, qui ne change pas.
 - Clic sur un avion (carte ou liste) : sa fiche (trajet, compagnie, altitude, vitesse…), **la photo
-  de cet avion précis** quand planespotters.net en a une (son immatriculation est vérifiée) (clic : la page de la photo), et un lien
-  vers globe.adsb.lol. Le **type** (A320, B38M…) mène à sa fiche technique sur
+  de cet avion précis** quand planespotters.net en a une, avec la même immatriculation (clic : la page
+  de la photo), et un lien vers globe.adsb.lol. Le **type** (A320, B38M…) mène à sa fiche technique sur
   [SKYbrary](https://skybrary.aero) (Eurocontrol, en anglais) ; le petit **W** à côté, à sa page
   Wikipédia quand la désignation complète est connue.
 - **Aéroports** : ceux qui ont un code IATA (MPL, CDG…) sont entourés et nommés en ambre, avec
   leurs pistes dessinées jusqu'à 100 km de portée ; les petits aérodromes (code OACI) apparaissent
-  à 55 km et moins. **Clic sur un aéroport** : sa fiche (nom complet, codes IATA/OACI, distance,
+  à 55 km et moins (leurs pistes à 25 km et moins) ; au-delà de 200 km, seuls les grands aéroports. **Clic sur un aéroport** : sa fiche (nom complet, codes IATA/OACI, distance,
   altitude, vols réguliers, pistes avec longueur, largeur et revêtement, liens Wikipédia,
   site officiel et OurAirports).
 - Le **logo de la compagnie** s'affiche à côté de l'indicatif, dans la liste et la fiche. `Échap` ou ✕ pour revenir à la liste.
@@ -46,6 +46,10 @@ Fermer la fenêtre « Radar avions » arrête le radar.
   (2,5 Mo, depuis GitHub) une fois par semaine et la garde dans `plane-alert-db.csv`.
 - Lien direct vers un lieu : `http://localhost:8777/?lat=43.6&lon=3.88&nom=Montpellier`.
 
+Altitudes : sous 6 000 ft, l'altitude barométrique est corrigée avec le QNH (pression locale)
+transmis par l'avion, ou celui des avions voisins ; un avion qui atterrit n'affiche donc plus
+d'altitude négative par haute pression.
+
 Couleurs : orange < 1 000 m, jaune < 3 000 m, vert < 7 000 m, bleu au-dessus, gris au sol, rouge urgence.
 
 ## Comment ça marche
@@ -57,8 +61,10 @@ Couleurs : orange < 1 000 m, jaune < 3 000 m, vert < 7 000 m, bleu au-dessus, gr
 | `Lancer le radar.cmd` | lance `radar.ps1` sans toucher aux réglages de sécurité de Windows |
 
 adsb.lol et adsb.fi n'acceptent pas les appels directs depuis une page web, d'où le relais.
-Celui-ci n'écoute que sur `localhost` (invisible depuis le réseau), ne sert que `index.html`, et garde
-chaque relevé 10 s pour que plusieurs onglets ne multiplient pas les appels.
+Celui-ci n'écoute que sur `localhost` (invisible depuis le réseau) et ne sert que `index.html`. Il
+ménage les sources : un relevé gardé 10 s par zone (plusieurs onglets ne multiplient pas les appels),
+au plus un appel toutes les 3 s par source, et après un refus « trop de demandes » (429) une pause
+de 30 s à 5 min, pendant laquelle il sert le dernier relevé de la zone.
 Options : `radar.ps1 -Port 8780 -SansNavigateur`.
 
 Sources, toutes gratuites et sans clé :
@@ -66,12 +72,13 @@ Sources, toutes gratuites et sans clé :
   personnel, non commercial) ; un relevé toutes les 15 s ;
 - trajets et compagnies : [adsbdb.com](https://www.adsbdb.com), une recherche par vol et par heure ;
 - logos des compagnies : `pics.avs.io` (images d'Aviasales), par code de compagnie ;
-- photo d'un avion : [planespotters.net](https://www.planespotters.net), par son code hex, seulement
-  quand vous ouvrez sa fiche ;
+- photo d'un avion : [planespotters.net](https://www.planespotters.net), par son code hex (ou son
+  immatriculation), seulement quand vous ouvrez sa fiche ;
 - fond **Contours** : mer, lacs, étangs et frontières, tirés des tuiles vectorielles
   [OpenFreeMap](https://openfreemap.org) (données OpenStreetMap), décodées dans la page ;
 - aéroports et pistes : [OurAirports](https://ourairports.com/data/) (domaine public), deux fichiers
-  (≈ 17 Mo) lus une fois par lieu ; ce qui est à moins de 150 km est gardé 30 jours dans le navigateur ;
+  (≈ 17 Mo) lus une fois par lieu ; ce qui est proche (150 km, 470 km pour les grands aéroports) est
+  gardé 30 jours dans le navigateur ;
 - fonds de carte : tuiles [OpenStreetMap](https://www.openstreetmap.org/copyright) (Sombre, assombri
   dans la page, et Plan), Esri (Gris, Satellite), [OpenTopoMap](https://opentopomap.org) (Relief).
   Usage personnel et modéré uniquement, crédits affichés sous le radar.
@@ -82,6 +89,9 @@ Sources, toutes gratuites et sans clé :
 - **« Le port 8777 est déjà pris »** : le radar tourne déjà ; le navigateur s'ouvre dessus.
 - **La fenêtre se ferme aussitôt** (PC d'entreprise) : l'exécution de scripts PowerShell est peut-être
   bloquée par l'administrateur ; dans ce cas, pas de solution sans son accord.
+- **« Too Many Requests » (429)** dans la fenêtre : la connexion a fait trop de demandes (plusieurs
+  onglets, autre radar sur le même PC…). Le relais se met en pause tout seul et reprend ; fermer les
+  onglets en trop aide.
 - **Ouvrir `index.html` directement** (double-clic) ne suffit pas : la page a besoin du relais.
 
 Il existe aussi en version page PhoneBox (écran de bureau sur un vieux téléphone) :
@@ -89,4 +99,4 @@ Il existe aussi en version page PhoneBox (écran de bureau sur un vieux téléph
 
 ## Licence
 
-MIT (voir `LICENSE`). Données : avions © adsb.lol / adsb.fi (ODbL), trajets adsbdb.com, liste plane-alert-db © SDR-Enthusiasts (ODbL), photos © leurs auteurs via planespotters.net, logos pics.avs.io, aéroports OurAirports, cartes © contributeurs OpenStreetMap, Esri, OpenTopoMap.
+MIT (voir `LICENSE`). Données : avions © adsb.lol / adsb.fi (ODbL), trajets adsbdb.com, liste plane-alert-db © SDR-Enthusiasts (ODbL), photos © leurs auteurs via planespotters.net, logos pics.avs.io, aéroports OurAirports, cartes © contributeurs OpenStreetMap (dont tuiles OpenFreeMap), Esri, OpenTopoMap.
