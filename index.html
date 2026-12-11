@@ -100,6 +100,9 @@
   @media (max-aspect-ratio: 1/1){
     #w{flex-direction:column}
     #radar{height:auto;width:100%;max-width:none;max-height:62vh;align-self:center;aspect-ratio:1/1}
+    #alerte{top:auto;bottom:52px;font-size:13px;max-width:92%}
+    #credits{top:100%;bottom:auto;left:0;right:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #side{margin-top:8px}
   }
 </style>
 </head>
@@ -142,7 +145,7 @@
       <h4>Carte</h4>
       <ul>
         <li><b>+ / −</b>, molette, <kbd>+</kbd> <kbd>-</kbd> : portée de 3 à 450 km</li>
-        <li><b>Clic droit maintenu</b> : faire glisser la carte</li>
+        <li><b>Clic droit maintenu</b> : faire glisser la carte ; sur téléphone, <b>un doigt</b> glisse, <b>deux doigts</b> pincent pour la portée</li>
         <li><b>⌂</b> ou <kbd>Origine</kbd> : revenir au lieu des réglages</li>
         <li><b>Clic sur un avion</b> (carte ou liste) : sa fiche, photo, trajet ; le type mène à sa fiche technique ; départ et arrivée cliquables</li>
         <li><b>Clic sur un aéroport</b> (cercle ambre) : codes, pistes, liens</li>
@@ -1024,6 +1027,15 @@
     $('reg').style.display = 'flex'; $('rNom').focus();
   }
   function fermerReglages() { $('reg').style.display = 'none'; }
+  // appli Android : le bouton Retour ferme ce qui est ouvert ; renvoie false s'il n'y a rien à fermer
+  window.retourAndroid = function () {
+    if ($('aide').style.display === 'flex') { aide(false); return true; }
+    if ($('reg').style.display === 'flex') { fermerReglages(); return true; }
+    if ($('sugg').style.display === 'block') { $('sugg').style.display = 'none'; $('q').blur(); return true; }
+    if (sel) { sel = null; suivi = null; liste(); return true; }
+    if (deplace()) { allerMaison(); return true; }
+    return false;
+  };
   function aide(ouvrir) { $('aide').style.display = ouvrir ? 'flex' : 'none'; }
   $('aideB').addEventListener('click', function () { aide(true); });
   $('aideFermer').addEventListener('click', function () { aide(false); });
@@ -1100,7 +1112,49 @@
     var avant = PORTEES[iPortee]; iPortee = i; memoVue(); filtre(); liste();
     if (PORTEES[i] > avant) releve();                    // plus loin : il faut chercher plus large
   }
+  // écran tactile : un doigt fait glisser la carte, deux doigts pincent pour la portée
+  var doigts = {}, pince = 0, glisseDoigt = null, aGlisse = false;
+  cv.style.touchAction = 'none';
+  cv.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse') return;
+    doigts[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var ids = Object.keys(doigts);
+    if (ids.length === 1) { aGlisse = false; glisseDoigt = { x: e.clientX, y: e.clientY, lat: R.lat, lon: R.lon, k: (cv.clientWidth / 2 - 3) / portee() }; }
+    else if (ids.length === 2) {
+      var a = doigts[ids[0]], b = doigts[ids[1]];
+      pince = Math.hypot(a.x - b.x, a.y - b.y); aGlisse = true;
+      if (glisseDoigt) { R.lat = glisseDoigt.lat; R.lon = glisseDoigt.lon; centre(); recalcule(); glisseDoigt = null; }
+    }
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (!doigts[e.pointerId]) return;
+    doigts[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var ids = Object.keys(doigts);
+    if (ids.length === 2 && pince) {
+      var a = doigts[ids[0]], b = doigts[ids[1]], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d > pince * 1.35) { zoom(-1); pince = d; } else if (d < pince / 1.35) { zoom(1); pince = d; }
+      return;
+    }
+    if (!glisseDoigt) return;
+    var dx = (e.clientX - glisseDoigt.x) / glisseDoigt.k, dy = (e.clientY - glisseDoigt.y) / glisseDoigt.k;
+    if (!aGlisse && Math.hypot(e.clientX - glisseDoigt.x, e.clientY - glisseDoigt.y) < 10) return;
+    if (!aGlisse) { aGlisse = true; suivi = null; nomVue = ''; }
+    R.lat = Math.max(-85, Math.min(85, glisseDoigt.lat + dy / KY));
+    R.lon = glisseDoigt.lon - dx / (111.32 * Math.cos(glisseDoigt.lat * Math.PI / 180));
+    centre(); recalcule(); etat();
+  });
+  function finDoigt(e) {
+    if (!doigts[e.pointerId]) return;
+    delete doigts[e.pointerId];
+    if (glisseDoigt && aGlisse) { releve(); liste(); }
+    glisseDoigt = null;
+    if (!Object.keys(doigts).length) pince = 0;
+  }
+  cv.addEventListener('pointerup', finDoigt);
+  cv.addEventListener('pointercancel', finDoigt);
+
   cv.addEventListener('click', function (e) {
+    if (aGlisse) { aGlisse = false; return; }             // fin d'un glissé au doigt, pas un choix
     var b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, best = null, bd = 30 * 30;
     ecran.forEach(function (p) { var d = (p.x - x) * (p.x - x) + (p.y - y) * (p.y - y); if (d < bd) { bd = d; best = p.id; } });
     if (!best) { bd = 16 * 16; ecranAero.forEach(function (p) { var d = (p.x - x) * (p.x - x) + (p.y - y) * (p.y - y); if (d < bd) { bd = d; best = p.id; } }); }

@@ -18,6 +18,26 @@ sur Windows : il suffit de PowerShell, présent sur tous les Windows.
 
 Fermer la fenêtre « Radar avions » arrête le radar.
 
+## Sur Android
+
+Une petite appli (APK, 70 Ko) affiche la même page, avec le relais intégré : pas de PC nécessaire,
+elle marche en 4G comme en Wi-Fi.
+
+1. Sur le téléphone, télécharger
+   [`radar-avions.apk`](https://github.com/christophe034/radar-avions/raw/master/android/radar-avions.apk).
+2. L'ouvrir ; Android demande d'autoriser l'installation depuis le navigateur (« sources inconnues ») :
+   accepter pour cette fois. L'appli n'est pas sur le Play Store.
+3. Lancer **Radar avions** et choisir le lieu comme sur PC.
+
+Au doigt : **un doigt** fait glisser la carte, **deux doigts** pincent pour la portée, un appui choisit
+un avion ou un aéroport ; le bouton **Retour** ferme la fiche (ou l'aide, les réglages), puis revient
+au lieu, puis quitte. Android 5 et plus récents (les très vieux navigateurs intégrés, comme celui des
+Xperia E5, ne font pas tourner la page).
+
+L'APK se fabrique sur Windows avec `android\fabriquer-apk.ps1`, à partir du SDK Android (build-tools
+et `android.jar`) et d'un JDK, sans Gradle. Le code de l'appli est dans `android/src` : une page
+(WebView) et `Relais.java`, l'équivalent de `radar.ps1`.
+
 ## Utilisation
 
 - **?** (ou la touche `?`) : aide condensée dans la page (commandes, couleurs, repères, réglages).
@@ -65,6 +85,7 @@ Couleurs : orange < 1 000 m, jaune < 3 000 m, vert < 7 000 m, bleu au-dessus, gr
 | `index.html` | toute la page : carte, avions, liste, fiche, réglages (enregistrés dans le navigateur) |
 | `radar.ps1` | petit relais local : sert la page et va chercher les positions d'avions |
 | `Lancer le radar.cmd` | lance `radar.ps1` sans toucher aux réglages de sécurité de Windows |
+| `android/` | l'appli Android (même page, relais en Java) et son script de fabrication |
 
 adsb.lol et adsb.fi n'acceptent pas les appels directs depuis une page web, d'où le relais.
 Celui-ci n'écoute que sur `localhost` (invisible depuis le réseau) et ne sert que `index.html`. Il

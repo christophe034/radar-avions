@@ -2,3 +2,7 @@
 Thumbs.db
 desktop.ini
 plane-alert-db.csv
+android/build/
+android/cle-signature.jks
+android/cle-signature.txt
+android/*.idsig
