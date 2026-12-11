@@ -5,6 +5,9 @@
   Ces deux services n'autorisent pas les appels directs depuis une page web (pas d'en-têtes
   CORS) : la page passe donc par ce relais. Rien à installer, PowerShell de Windows suffit.
   N'écoute que sur localhost : rien n'est visible depuis le réseau.
+  Une fois par semaine, télécharge aussi la liste plane-alert-db des appareils intéressants
+  (militaires, police, gouvernements, historiques… ; github.com/sdr-enthusiasts/plane-alert-db,
+  ODbL) et signale à la page ceux qui sont dans les parages.
 
     powershell -ExecutionPolicy Bypass -File radar.ps1 [-Port 8777] [-SansNavigateur]
 
@@ -28,13 +31,55 @@ $sources = @(
 # Source en cours, dernier relevé (gardé 10 s : plusieurs onglets ne multiplient pas les appels)
 $etat = @{ source = 0; depuis = [DateTime]::MinValue; cle = ''; quand = [DateTime]::MinValue; corps = $null; nom = '' }
 
+# Liste plane-alert-db : hex OACI -> « Catégorie · Exploitant »
+$listeUrl = 'https://raw.githubusercontent.com/sdr-enthusiasts/plane-alert-db/main/plane-alert-db.csv'
+$listeFichier = Join-Path $ici 'plane-alert-db.csv'
+$liste = @{ table = @{}; chargee = [DateTime]::MinValue }
+
+function Update-Liste {
+    if (((Get-Date) - $liste.chargee).TotalHours -lt 1) { return }
+    $liste.chargee = Get-Date
+    $vieux = -not (Test-Path $listeFichier) -or ((Get-Date) - (Get-Item $listeFichier).LastWriteTime).TotalDays -gt 7
+    if ($vieux) {
+        try {
+            $octets = Get-Url $listeUrl 60000
+            if ([Text.Encoding]::ASCII.GetString($octets, 0, 5) -ne '$ICAO') { throw 'fichier inattendu' }
+            [IO.File]::WriteAllBytes($listeFichier, $octets)
+            Write-Journal "liste plane-alert-db téléchargée ($([int]($octets.Length / 1024)) Ko)"
+        } catch { Write-Journal "liste plane-alert-db non téléchargée : $($_.Exception.Message)" }
+    }
+    if (-not (Test-Path $listeFichier)) { return }
+    $t = @{}
+    foreach ($l in (Import-Csv -Path $listeFichier -Encoding UTF8)) {
+        $hex = ('' + $l.'$ICAO').Trim().ToLowerInvariant()
+        if ($hex) { $t[$hex] = (@(('' + $l.Category).Trim(), ('' + $l.'$Operator').Trim()) | Where-Object { $_ }) -join ' · ' }
+    }
+    $liste.table = $t
+}
+
+# Les avions du relevé qui sont dans la liste, en JSON encodé pour un en-tête HTTP
+function Get-ListeEnTete([byte[]]$corps) {
+    try { Update-Liste } catch { Write-Journal "liste illisible : $($_.Exception.Message)" }
+    if ($liste.table.Count -eq 0) { return '' }
+    $texte = [Text.Encoding]::UTF8.GetString($corps)
+    $trouves = @()
+    foreach ($m in [regex]::Matches($texte, '"hex"\s*:\s*"~?([0-9a-fA-F]{6})"')) {
+        $h = $m.Groups[1].Value.ToLowerInvariant()
+        if ($liste.table.ContainsKey($h)) {
+            $trouves += '"' + $h + '":"' + ($liste.table[$h] -replace '\\', '\\' -replace '"', '\"') + '"'
+        }
+    }
+    if (-not $trouves) { return '' }
+    return [Uri]::EscapeDataString('{' + ($trouves -join ',') + '}')
+}
+
 function Write-Journal([string]$texte) {
     Write-Host ((Get-Date).ToString('HH:mm:ss') + '  ' + $texte)
 }
 
-function Get-Url([string]$url) {
+function Get-Url([string]$url, [int]$delai = 15000) {
     $req = [Net.HttpWebRequest]::Create($url)
-    $req.Timeout = 15000
+    $req.Timeout = $delai
     $req.UserAgent = 'radar-avions/1.0'
     $req.AutomaticDecompression = [Net.DecompressionMethods]::GZip -bor [Net.DecompressionMethods]::Deflate
     $rep = $req.GetResponse()
@@ -104,7 +149,10 @@ function Invoke-Requete($ctx) {
     $nm = [Math]::Max(1, [Math]::Min(250, $nm))
     try {
         Update-Avions $lat $lon $nm
-        Send-Reponse $ctx 200 $etat.corps 'application/json' @{ 'X-Radar-Source' = $etat.nom }
+        $entetes = @{ 'X-Radar-Source' = $etat.nom }
+        $l = Get-ListeEnTete $etat.corps
+        if ($l) { $entetes['X-Radar-Liste'] = $l }
+        Send-Reponse $ctx 200 $etat.corps 'application/json' $entetes
     } catch {
         Send-Texte $ctx 502 "$($_.Exception.Message)"
     }

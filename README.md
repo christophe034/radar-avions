@@ -27,8 +27,12 @@ Fermer la fenêtre « Radar avions » arrête le radar.
 - Clic sur un avion (carte ou liste) : sa fiche (trajet, compagnie, altitude, vitesse…) et un lien
   vers globe.adsb.lol. `Échap` ou ✕ pour revenir à la liste.
 - **⚙** : réglages. Les alertes signalent un avion bas tout près (< 5 km, < 1 500 m), un hélicoptère
-  à moins de 8 km, un appareil rare ou militaire à moins de 60 km, une urgence. Elles s'affichent
+  à moins de 8 km, un appareil rare, militaire ou de la liste plane-alert-db à moins de 60 km, une urgence. Elles s'affichent
   en haut de la page, et en notification Windows si l'onglet est caché et que vous l'avez autorisé.
+- **★** : appareil de la liste [plane-alert-db](https://github.com/sdr-enthusiasts/plane-alert-db)
+  (militaires, police, gouvernements, secours, avions historiques, jets de célébrités…, environ
+  17 600 appareils). Sa fiche indique la catégorie et l'exploitant. Le relais télécharge la liste
+  (2,5 Mo, depuis GitHub) une fois par semaine et la garde dans `plane-alert-db.csv`.
 - Lien direct vers un lieu : `http://localhost:8777/?lat=43.6&lon=3.88&nom=Montpellier`.
 
 Couleurs : orange < 1 000 m, jaune < 3 000 m, vert < 7 000 m, bleu au-dessus, gris au sol, rouge urgence.
@@ -67,4 +71,4 @@ Il existe aussi en version page PhoneBox (écran de bureau sur un vieux téléph
 
 ## Licence
 
-MIT (voir `LICENSE`). Données : avions © adsb.lol / adsb.fi (ODbL), trajets adsbdb.com, cartes © contributeurs OpenStreetMap, Esri, OpenTopoMap.
+MIT (voir `LICENSE`). Données : avions © adsb.lol / adsb.fi (ODbL), trajets adsbdb.com, liste plane-alert-db © SDR-Enthusiasts (ODbL), cartes © contributeurs OpenStreetMap, Esri, OpenTopoMap.

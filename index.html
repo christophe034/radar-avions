@@ -161,6 +161,7 @@
   centre();
 
   var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  var listeAlerte = {};   // avions de la liste plane-alert-db présents dans le relevé (via le relais)
   var tous = [], vus = [], recu = 0, maj = 0, traces = {}, sel = null, ecran = [];
   var erreur = '', source = '', minuterie = null, alertesVues = {};
   var routes = {}, enCours = {};                           // indicatif -> { t, r } ; recherches en cours
@@ -192,7 +193,7 @@
     return (a.urgence ? '<span class="tag u">URGENCE</span>' : '') +
       (a.militaire ? '<span class="tag m">MIL</span>' : '') +
       (a.helico ? '<span class="tag h">HÉLICO</span>' : '') +
-      (a.rare ? '<span class="tag x">RARE</span>' : '');
+      (a.liste || a.rare ? '<span class="tag x">' + (a.liste ? '★' : 'RARE') + '</span>' : '');
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function rose(d) { return ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'][Math.round(d / 45) % 8]; }
@@ -381,7 +382,7 @@
         ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(9, 0); ctx.moveTo(0, -9); ctx.lineTo(0, 9); ctx.stroke();
       } else {
         ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(7, 8); ctx.lineTo(0, 4); ctx.lineTo(-7, 8); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = a.rare ? '#f472b6' : a.militaire ? '#a3e635' : 'rgba(0,0,0,.6)'; ctx.lineWidth = a.rare || a.militaire ? 1.5 : 1; ctx.stroke();
+        ctx.strokeStyle = a.rare || a.liste ? '#f472b6' : a.militaire ? '#a3e635' : 'rgba(0,0,0,.6)'; ctx.lineWidth = a.rare || a.liste || a.militaire ? 1.5 : 1; ctx.stroke();
       }
       ctx.restore();
       var e = etiq[a.id];
@@ -453,7 +454,8 @@
       ['Type', a.type || '—'], ['Immat.', a.immat || '—'], ['Transpondeur', a.squawk || '—']
     ];
     $('fc').innerHTML = '<h2>' + esc(nom(a)) + badges(a) + '</h2>' +
-      '<div class="cie">' + esc([tj && tj.cie, a.desc || a.rare].filter(Boolean).join(' · ') || ' ') + '</div>' + traj +
+      '<div class="cie">' + esc([tj && tj.cie, a.desc || a.rare].filter(Boolean).join(' · ') || ' ') + '</div>' +
+      (a.liste ? '<div class="cie" style="color:#f9a8d4">★ ' + esc(a.liste) + '</div>' : '') + traj +
       '<div class="g">' + cases.map(function (c) { return '<div>' + c[0] + '<b>' + esc(c[1]) + '</b></div>'; }).join('') + '</div>' +
       '<a href="https://globe.adsb.lol/?icao=' + encodeURIComponent(a.id) + '" target="_blank" rel="noopener">Suivre sur globe.adsb.lol ↗</a>';
   }
@@ -472,6 +474,7 @@
       .then(function (r) {
         if (!r.ok) return r.text().then(function (t) { throw new Error('Source indisponible (' + (t || r.status) + '). Nouvel essai dans 15 s.'); });
         source = r.headers.get('X-Radar-Source') || '';
+        try { listeAlerte = JSON.parse(decodeURIComponent(r.headers.get('X-Radar-Liste') || '%7B%7D')); } catch (e) { listeAlerte = {}; }
         return r.json();
       })
       .then(function (j) { if (lieu === R.lat + ',' + R.lon) { traite(j); erreur = ''; } })
@@ -496,7 +499,8 @@
         dist: Math.round(dc[0] * 10) / 10, cap: Math.round(dc[1]), squawk: squawk,
         helico: a.category === 'A7', militaire: !!((a.dbFlags || 0) & 1),
         urgence: (a.emergency != null && a.emergency !== 'none') || ['7500', '7600', '7700'].indexOf(squawk) >= 0,
-        rare: TYPES_RARES[a.t] || ''
+        rare: TYPES_RARES[a.t] || '',
+        liste: listeAlerte[(a.hex || '').replace('~', '').toLowerCase()] || ''
       });
     });
     avions.sort(function (a, b) { return a.dist - b.dist; });
@@ -557,7 +561,7 @@
       if (a.urgence) motif = 'URGENCE (transpondeur ' + (a.squawk || '?') + ')';
       else if (!a.sol && a.dist <= ALERTES.bas_km && a.alt != null && a.alt <= ALERTES.bas_m) motif = 'passe bas tout près';
       else if (a.helico && a.dist <= ALERTES.helico_km) motif = 'hélicoptère tout près';
-      else if ((a.rare || a.militaire) && a.dist <= ALERTES.rare_km) motif = a.rare || 'appareil militaire';
+      else if ((a.liste || a.rare || a.militaire) && a.dist <= ALERTES.rare_km) motif = a.liste || a.rare || 'appareil militaire';
       if (!motif) return;
       alertesVues[a.id] = now;
       var titre = '✈ ' + nom(a) + ' — ' + motif, texte = [a.type, fmtAlt(a), a.dist + ' km'].filter(Boolean).join(' · ');
