@@ -20,6 +20,7 @@ Fermer la fenêtre « Radar avions » arrête le radar.
 
 ## Utilisation
 
+- **?** (ou la touche `?`) : aide condensée dans la page (commandes, couleurs, repères, réglages).
 - **Recherche** (en haut à droite, ou touche `/`) : un aéroport du monde entier par code ou nom
   (MPL, LFMT, Orly…), un **vol en cours** par indicatif (AFR7503), immatriculation (F-HZUS) ou code
   hex, ou un lieu. Le choix centre la carte et ouvre la fiche ; un vol est **suivi** (la carte reste

@@ -70,6 +70,16 @@
   #credits a{color:inherit}
   #alerte{position:absolute;left:50%;top:10px;transform:translateX(-50%);max-width:80%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#7c2d12;color:#ffedd5;border:1px solid #fb923c;padding:10px 16px;border-radius:12px;font-size:15px;display:none;z-index:5;cursor:pointer}
   /* réglages */
+  #aide{position:fixed;inset:0;background:rgba(2,6,23,.7);display:none;align-items:center;justify-content:center;z-index:10}
+  #aide>div{background:#111827;border:1px solid #334155;border-radius:16px;padding:18px 22px;width:min(760px,94vw);max-height:90vh;overflow:auto;box-sizing:border-box;font-size:13px;line-height:1.5;color:#cbd5e1;user-select:text;-webkit-user-select:text}
+  #aide h3{margin:0 0 4px;font-size:18px;color:#eef2f6}
+  #aide h4{margin:12px 0 4px;font-size:12px;color:#38bdf8;text-transform:uppercase;letter-spacing:.06em}
+  #aide ul{margin:0;padding-left:18px}
+  #aide kbd{font:600 11px inherit;font-family:inherit;border:1px solid #475569;border-radius:4px;padding:0 4px;color:#eef2f6}
+  #aide .col{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+  #aide .pt{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 3px 0 8px;vertical-align:0}
+  #aide a{color:#38bdf8}
+  @media (max-width:640px){#aide .col{grid-template-columns:1fr}}
   #reg{position:fixed;inset:0;background:rgba(2,6,23,.7);display:none;align-items:center;justify-content:center;z-index:10}
   #reg form{background:#111827;border:1px solid #334155;border-radius:16px;padding:20px 22px;width:min(420px,92vw);box-sizing:border-box}
   #reg h3{margin:0 0 12px;font-size:18px}
@@ -103,6 +113,7 @@
     </div>
     <div class="btns hd">
       <div class="b" id="regler" title="Réglages : lieu, alertes">⚙</div>
+      <div class="b" id="aideB" title="Aide (touche ?)">?</div>
     </div>
     <div class="btns bd">
       <div class="b" id="fond" title="Fond de carte (clic : suivant)">Sombre</div>
@@ -119,6 +130,58 @@
     <div id="fiche"><div class="b x" id="fermer">✕</div><div id="fc" style="display:flex;flex-direction:column;flex:1"></div></div>
   </div>
 </div>
+
+<div id="aide"><div>
+  <div class="b x" id="aideFermer" style="float:right">✕</div>
+  <h3>Radar avions — aide</h3>
+  <div>Les avions autour de votre lieu, en direct (relevé toutes les 15 s). Tout se règle à la souris ou au clavier.</div>
+  <div class="col">
+    <div>
+      <h4>Carte</h4>
+      <ul>
+        <li><b>+ / −</b>, molette, <kbd>+</kbd> <kbd>-</kbd> : portée de 3 à 450 km</li>
+        <li><b>Clic droit maintenu</b> : faire glisser la carte</li>
+        <li><b>⌂</b> ou <kbd>Origine</kbd> : revenir au lieu des réglages</li>
+        <li><b>Clic sur un avion</b> (carte ou liste) : sa fiche, photo, trajet ; le type mène à sa fiche technique</li>
+        <li><b>Clic sur un aéroport</b> (cercle ambre) : codes, pistes, liens</li>
+        <li><kbd>Échap</kbd> ou ✕ : fermer la fiche</li>
+      </ul>
+      <h4>Recherche <kbd>/</kbd></h4>
+      <ul>
+        <li>Aéroport (MPL, LFMT, Orly…), vol en cours (AFR7503), immatriculation (F-HZUS) ou lieu</li>
+        <li>La carte se centre dessus ; un vol est <b>suivi</b> jusqu'à fermer sa fiche, déplacer la carte ou ⌂</li>
+      </ul>
+      <h4>Boutons du bas</h4>
+      <ul>
+        <li><b>Fond</b> : Sombre, Gris, Satellite, Relief, Plan, Contours (mer, lacs, frontières)</li>
+        <li><b>Filtre</b> : En vol, Tous, &lt; 3 000 m, &gt; 3 000 m</li>
+        <li><b>max</b> : nombre d'avions affichés (8 à 128)</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Couleurs (altitude)</h4>
+      <div><span class="pt" style="background:#fb923c;margin-left:0"></span>&lt; 1 000 m<span class="pt" style="background:#facc15"></span>&lt; 3 000 m<span class="pt" style="background:#4ade80"></span>&lt; 7 000 m<br>
+        <span class="pt" style="background:#38bdf8;margin-left:0"></span>au-dessus<span class="pt" style="background:#9ca3af"></span>au sol<span class="pt" style="background:#ef4444"></span>urgence</div>
+      <h4>Repères</h4>
+      <ul>
+        <li><b>MIL</b> militaire, <b>HÉLICO</b> hélicoptère, <b>URGENCE</b> code 7500/7600/7700</li>
+        <li><b>★</b> appareil de la liste plane-alert-db (police, gouvernement, secours, historique…)</li>
+        <li>↗ ↘ : monte / descend ; traînée pointillée : trajet récent</li>
+        <li>Altitude corrigée avec la pression locale (QNH) sous 1 800 m</li>
+      </ul>
+      <h4>Réglages ⚙</h4>
+      <ul>
+        <li>Lieu : ville ou adresse, <b>Ma position</b>, ou latitude / longitude</li>
+        <li><b>Alertes</b> : avion bas tout près, hélicoptère, appareil rare, militaire ou ★, urgence ; bandeau en haut du radar (clic : centrer et suivre), notification si l'onglet est caché</li>
+        <li>Lien direct : <code>?lat=43.6&amp;lon=3.88&amp;nom=Montpellier</code></li>
+      </ul>
+      <h4>Sources</h4>
+      <div>Avions adsb.lol / adsb.fi · trajets adsbdb · photos planespotters.net · aéroports OurAirports · cartes OpenStreetMap, OpenFreeMap, Esri, OpenTopoMap.
+        Le relais (fenêtre « Radar avions ») doit rester ouvert.<br>
+        <a href="https://github.com/christophe034/radar-avions" target="_blank" rel="noopener">Page du projet sur GitHub ↗</a></div>
+    </div>
+  </div>
+</div></div>
 
 <div id="reg">
   <form id="regForm" autocomplete="off">
@@ -948,6 +1011,10 @@
     $('reg').style.display = 'flex'; $('rNom').focus();
   }
   function fermerReglages() { $('reg').style.display = 'none'; }
+  function aide(ouvrir) { $('aide').style.display = ouvrir ? 'flex' : 'none'; }
+  $('aideB').addEventListener('click', function () { aide(true); });
+  $('aideFermer').addEventListener('click', function () { aide(false); });
+  $('aide').addEventListener('click', function (e) { if (e.target === this) aide(false); });
   $('regler').addEventListener('click', ouvrirReglages);
   $('rAnnuler').addEventListener('click', fermerReglages);
   $('rIci').addEventListener('click', function () {
@@ -1003,6 +1070,8 @@
   }
   addEventListener('keydown', function (e) {
     if (e.target === $('q')) return;                     // on tape dans la recherche
+    if ($('aide').style.display === 'flex') { if (e.key === 'Escape' || e.key === '?') aide(false); return; }
+    if (e.key === '?') { aide(true); return; }
     if ($('reg').style.display === 'flex') { if (e.key === 'Escape') fermerReglages(); return; }
     if (e.key === '+' || e.key === '=') zoom(-1);
     else if (e.key === '-' || e.key === '−') zoom(1);
