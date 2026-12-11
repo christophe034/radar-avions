@@ -38,7 +38,10 @@ Puis lancer **Radar avions** et choisir le lieu comme sur PC. Une version déjà
 met à jour par Obtainium sans désinstaller (même signature).
 
 Au doigt : **un doigt** fait glisser la carte, **deux doigts** pincent pour la portée, un appui choisit
-un avion ou un aéroport ; **◎** centre la carte sur ta position (à sa place, ⌂ ramène ensuite au lieu choisi) ; en haut, trois pastilles changent le fond, le filtre et le nombre d'avions
+un avion ou un aéroport ; les **jumelles** (à droite, sous ?) : tenez le téléphone droit et visez un
+avion dans le ciel, l'appli dit lequel c'est (indicatif, trajet, altitude, distance) grâce à la boussole
+et à l'inclinaison du téléphone ; sinon elle indique où tourner (« ← à gauche 12°, ↑ plus haut 8° »).
+La boussole a parfois besoin d'un « 8 » dessiné avec le téléphone pour se caler ; **◎** centre la carte sur ta position (à sa place, ⌂ ramène ensuite au lieu choisi) ; en haut, trois pastilles changent le fond, le filtre et le nombre d'avions
 (le choix s'affiche un instant) ; le bouton **Retour** ferme la fiche (ou l'aide, les réglages), puis revient
 au lieu, puis quitte. Android 5 et plus récents (les très vieux navigateurs intégrés, comme celui des
 Xperia E5, ne font pas tourner la page).
@@ -84,11 +87,17 @@ L'action GitHub `.github/workflows/release.yml` crée alors la release avec l'AP
   leurs pistes dessinées jusqu'à 100 km de portée ; les petits aérodromes (code OACI) apparaissent
   à 55 km et moins (leurs pistes à 25 km et moins) ; au-delà de 200 km, seuls les grands aéroports. **Clic sur un aéroport** : sa fiche (nom complet, codes IATA/OACI, distance,
   altitude, vols réguliers, pistes avec longueur, largeur et revêtement, liens Wikipédia,
-  site officiel et OurAirports).
+  site officiel et OurAirports), **météo en direct** (vent, visibilité, nuages, température, QNH,
+  conditions VFR/IFR, d'après le METAR), **fréquences radio** (tour, sol, ATIS…) et un court
+  **résumé Wikipédia** dans la langue choisie.
 - Le **logo de la compagnie** s'affiche à côté de l'indicatif, dans la liste et la fiche. `Échap` ou ✕ pour revenir à la liste.
 - **⚙** : réglages. Les alertes signalent un avion bas tout près (< 5 km, < 1 500 m), un hélicoptère
   à moins de 8 km, un appareil rare, militaire ou de la liste plane-alert-db à moins de 60 km, une urgence. Elles s'affichent
   en haut du radar (clic : la carte se centre sur l'avion et le suit), et en notification Windows si l'onglet est caché et que vous l'avez autorisé.
+- **Urgences dans le monde entier** : toutes les minutes, le relais demande les avions qui affichent
+  7700 (détresse), 7600 (panne radio) ou 7500 (détournement), où qu'ils soient. Leur nombre s'affiche
+  en rouge (🚨) à côté de « EN DIRECT » (appui : la carte y va et suit l'avion), et une nouvelle urgence
+  fait apparaître un bandeau rouge. La fiche explique ce que veut dire le code. Se coupe dans ⚙.
 - **★** : appareil de la liste [plane-alert-db](https://github.com/sdr-enthusiasts/plane-alert-db)
   (militaires, police, gouvernements, secours, avions historiques, jets de célébrités…, environ
   17 600 appareils). Sa fiche indique la catégorie et l'exploitant. Le relais télécharge la liste
@@ -127,6 +136,11 @@ Sources, toutes gratuites et sans clé :
   immatriculation), seulement quand vous ouvrez sa fiche ;
 - fond **Contours** : mer, lacs, étangs et frontières, tirés des tuiles vectorielles
   [OpenFreeMap](https://openfreemap.org) (données OpenStreetMap), décodées dans la page ;
+- urgences : adsb.lol (ou adsb.fi), par le relais, trois demandes par minute ;
+- météo des aéroports : METAR d'[aviationweather.gov](https://aviationweather.gov/data/api/) (NOAA),
+  par le relais, gardé 10 minutes, seulement quand une fiche d'aéroport est ouverte ;
+- fréquences radio : OurAirports (`airport-frequencies.csv`, 1,3 Mo, lu une fois par session) ;
+  résumé : API de Wikipédia (CC BY-SA) ;
 - aéroports et pistes : [OurAirports](https://ourairports.com/data/) (domaine public), deux fichiers
   (≈ 17 Mo) lus une fois par lieu ; ce qui est proche (150 km, 470 km pour les grands aéroports) est
   gardé 30 jours dans le navigateur ;

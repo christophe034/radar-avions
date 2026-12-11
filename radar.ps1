@@ -168,6 +168,42 @@ function Find-Vol([string]$q) {
     return [Text.Encoding]::UTF8.GetBytes('{"ac":[]}')
 }
 
+# Urgences dans le monde entier (codes 7700, 7600, 7500), gardées 60 s : {"r":[réponse 7700, 7600, 7500]}
+$urgences = @{ quand = [DateTime]::MinValue; corps = $null }
+$sqkUrl = @{ 'adsb.lol' = 'https://api.adsb.lol/v2/sqk/{0}'; 'adsb.fi' = 'https://opendata.adsb.fi/api/v2/sqk/{0}' }
+function Get-Urgences {
+    if ($urgences.corps -and ((Get-Date) - $urgences.quand).TotalSeconds -lt 60) { return $urgences.corps }
+    $parts = @()
+    foreach ($code in '7700', '7600', '7500') {
+        $morceau = '{"ac":[]}'
+        foreach ($s in $sources) {
+            if ((Get-Date) -lt $s.pause) { continue }
+            try { $morceau = [Text.Encoding]::UTF8.GetString((Get-Url ($sqkUrl[$s.nom] -f $code))); break }
+            catch {
+                $ex = if ($_.Exception.InnerException) { $_.Exception.InnerException } else { $_.Exception }
+                if ($ex.Response -and [int]$ex.Response.StatusCode -eq 429) { $s.pause = (Get-Date).AddSeconds(30) }
+            }
+        }
+        $parts += $morceau
+    }
+    $urgences.corps = [Text.Encoding]::UTF8.GetBytes('{"r":[' + ($parts -join ',') + ']}')
+    $urgences.quand = Get-Date
+    return $urgences.corps
+}
+
+# Météo d'un aéroport (METAR, aviationweather.gov, sans CORS), gardée 10 min par aéroport
+$metars = @{}
+function Get-Metar([string]$id) {
+    $id = $id.Trim().ToUpperInvariant()
+    if ($id -notmatch '^[A-Z0-9]{3,4}$') { return $null }
+    $c = $metars[$id]
+    if ($c -and ((Get-Date) - $c.quand).TotalMinutes -lt 10) { return $c.corps }
+    try { $corps = Get-Url ('https://aviationweather.gov/api/data/metar?format=json&ids=' + $id) } catch { $corps = [Text.Encoding]::UTF8.GetBytes('[]') }
+    if ($corps.Length -eq 0) { $corps = [Text.Encoding]::UTF8.GetBytes('[]') }
+    $metars[$id] = @{ quand = Get-Date; corps = $corps }
+    return $corps
+}
+
 function Send-Reponse($ctx, [int]$code, [byte[]]$corps, [string]$type, [hashtable]$entetes = @{}) {
     $r = $ctx.Response
     $r.StatusCode = $code
@@ -194,6 +230,12 @@ function Invoke-Requete($ctx) {
     if ($chemin -eq '/api/vol') {
         $r = Find-Vol ([string]$ctx.Request.QueryString['q'])
         if ($r) { Send-Reponse $ctx 200 $r 'application/json' } else { Send-Texte $ctx 400 'recherche invalide' }
+        return
+    }
+    if ($chemin -eq '/api/urgences') { Send-Reponse $ctx 200 (Get-Urgences) 'application/json'; return }
+    if ($chemin -eq '/api/metar') {
+        $r = Get-Metar ([string]$ctx.Request.QueryString['ids'])
+        if ($r) { Send-Reponse $ctx 200 $r 'application/json' } else { Send-Texte $ctx 400 'code invalide' }
         return
     }
     if ($chemin -ne '/api/avions') { Send-Texte $ctx 404 'introuvable'; return }

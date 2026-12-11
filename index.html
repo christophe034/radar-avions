@@ -102,6 +102,26 @@
   #reg .b.p{background:#0369a1;border-color:#0ea5e9}
   #reg .note{font-size:12px;color:#8b97a6;margin-top:6px;min-height:16px}
   #reg select{width:100%;box-sizing:border-box;background:#0b0e13;border:1px solid #334155;border-radius:8px;color:#eef2f6;padding:7px 8px;font:15px inherit;font-family:inherit}
+  #alerte.urg{background:#7f1d1d;border-color:#ef4444;color:#fee2e2}
+  #urg{display:none;cursor:pointer;background:#dc2626;color:#fff;font:700 11px inherit;font-family:inherit;padding:2px 8px;border-radius:9px;letter-spacing:.03em}
+  #fiche .urgx{margin:8px 0 2px;padding:8px 10px;border-radius:8px;background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.5);font-size:13px;line-height:1.45;color:#fecaca}
+  #fiche .plus h4{margin:16px 0 6px;font-size:11px;color:#8b97a6;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+  #fiche .plus .resume{font-size:13px;line-height:1.5;color:#cbd5e1}
+  #fiche .plus .brut{font:11px ui-monospace,Consolas,monospace;color:#64748b;margin-top:6px;word-break:break-all}
+  #fiche .plus .freq{font-size:13px;line-height:1.7;color:#cbd5e1;font-variant-numeric:tabular-nums}
+  #fiche .plus .freq b{color:#eef2f6;font-weight:600}
+  .cat{display:inline-block;font:700 10px inherit;font-family:inherit;padding:1px 6px;border-radius:6px;color:#fff;vertical-align:2px}
+  /* jumelles : viser un avion avec le téléphone */
+  #jum{position:fixed;inset:0;background:#05070b;z-index:11;display:none;flex-direction:column;gap:8px;padding:10px 12px;box-sizing:border-box}
+  #jum .jtete{display:flex;align-items:center;gap:10px}
+  #jum .jtete b{font-size:16px;letter-spacing:.08em;color:#38bdf8}
+  #jCap{flex:1;font-size:13px;color:#8b97a6;font-variant-numeric:tabular-nums}
+  #jcv{width:100%;flex:1;min-height:0;border-radius:14px;background:#0b1220;touch-action:none;display:block}
+  #jInfo{min-height:78px;font-size:14px;color:#cbd5e1;line-height:1.45}
+  #jInfo .n{font-size:22px;font-weight:700;color:#eef2f6}
+  #jListe{display:flex;flex-direction:column;gap:4px;max-height:28vh;overflow-y:auto}
+  #jListe div{display:flex;justify-content:space-between;gap:10px;padding:5px 10px;border-radius:8px;background:rgba(255,255,255,.05);font-size:13px;cursor:pointer;border-left:4px solid var(--c)}
+  #jListe small{color:#8b97a6;white-space:nowrap}
   /* thème clair (réglages) */
   body.clair{background:#f1f5f9;color:#0f172a}
   body.clair .b{background:rgba(255,255,255,.92);border-color:rgba(71,85,105,.35);color:#1e293b}
@@ -131,6 +151,14 @@
   body.clair #aide kbd{border-color:#94a3b8;color:#0f172a}
   body.clair #reg label{color:#64748b}
   body.clair #reg .coche{color:#334155}
+  body.clair #fiche .urgx{color:#7f1d1d}
+  body.clair #fiche .plus .resume,body.clair #fiche .plus .freq{color:#334155}
+  body.clair #fiche .plus .freq b{color:#0f172a}
+  body.clair #jum{background:#e2e8f0}
+  body.clair #jcv{background:#f8fafc}
+  body.clair #jInfo{color:#334155}
+  body.clair #jInfo .n{color:#0f172a}
+  body.clair #jListe div{background:#fff}
   body.clair #reg input[type=text],body.clair #reg input[type=number],body.clair #reg select{background:#f8fafc;border-color:#cbd5e1;color:#0f172a}
   /* téléphone couché (écran large mais bas) : boutons en colonnes de part et d'autre du radar */
   @media (min-aspect-ratio: 1/1) and (max-height: 560px){
@@ -188,6 +216,7 @@
     <div class="btns hd">
       <div class="b" id="regler" title="Réglages : lieu, alertes, langue, thème">⚙</div>
       <div class="b" id="aideB" title="Aide (touche ?)">?</div>
+      <div class="b" id="jumB" title="Jumelles : visez un avion avec le téléphone" style="display:none"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="6.5" cy="15.5" r="4"/><circle cx="17.5" cy="15.5" r="4"/><path d="M10.5 15.5h3M4 12l2-7h3l1 6M20 12l-2-7h-3l-1 6"/></svg></div>
     </div>
     <div class="btns bd">
       <div class="b" id="fond" title="Fond de carte (clic : suivant)">Sombre</div>
@@ -199,13 +228,19 @@
   <div id="side">
     <div id="recherche"><input id="q" type="search" autocomplete="off" spellcheck="false"
       placeholder="Rechercher : aéroport (MPL, Orly…), vol (AFR7503), immatriculation (F-HZUS), lieu…  ( / )"><div id="sugg"></div></div>
-    <div id="head"><b data-t>AVIONS</b><span id="lieu"></span><span id="etat"></span><span id="sub"></span></div>
+    <div id="head"><b data-t>AVIONS</b><span id="lieu"></span><span id="etat"></span><span id="urg" title="Urgences dans le monde : appuyer pour y aller"></span><span id="sub"></span></div>
     <div id="list"></div>
     <div id="fiche"><div class="b x" id="fermer">✕</div><div id="fc" style="display:flex;flex-direction:column;flex:1"></div></div>
   </div>
 </div>
 
 <div id="bulle"></div>
+<div id="jum">
+  <div class="jtete"><b data-t>JUMELLES</b><span id="jCap"></span><div class="b" id="jFermer">✕</div></div>
+  <canvas id="jcv"></canvas>
+  <div id="jInfo"></div>
+  <div id="jListe"></div>
+</div>
 <div id="aide"><div>
   <div class="b x" id="aideFermer" style="float:right">✕</div>
   <h3>Radar avions — aide</h3>
@@ -218,7 +253,8 @@
         <li><b>Clic droit maintenu</b> : faire glisser la carte ; sur téléphone, <b>un doigt</b> glisse, <b>deux doigts</b> pincent pour la portée</li>
         <li><b>⌂</b> ou <kbd>Origine</kbd> : revenir au lieu des réglages</li>
         <li><b>Clic sur un avion</b> (carte ou liste) : sa fiche, photo, trajet ; le type mène à sa fiche technique ; départ et arrivée cliquables</li>
-        <li><b>Clic sur un aéroport</b> (cercle ambre) : codes, pistes, liens</li>
+        <li><b>Clic sur un aéroport</b> (cercle ambre) : codes, pistes, météo, fréquences radio, présentation</li>
+        <li><b>Jumelles</b> (téléphone) : visez un avion dans le ciel, l'appli dit lequel c'est</li>
         <li><kbd>Échap</kbd> ou ✕ : fermer la fiche</li>
       </ul>
       <h4>Recherche <kbd>/</kbd></h4>
@@ -250,6 +286,7 @@
       <ul>
         <li>Lieu : ville ou adresse, <b>Ma position</b>, ou latitude / longitude</li>
         <li><b>Alertes</b> : avion bas tout près, hélicoptère, appareil rare, militaire ou ★, urgence ; bandeau en haut du radar (clic : centrer et suivre), notification si l'onglet est caché</li>
+        <li><b>Urgences dans le monde</b> : 🚨 à côté de « EN DIRECT » (appui : y aller) et bandeau rouge ; la fiche explique le code</li>
         <li><b>Langue</b> (Français / English) et <b>thème</b> (sombre / clair)</li>
         <li>Lien direct : <code>?lat=43.6&amp;lon=3.88&amp;nom=Montpellier</code></li>
       </ul>
@@ -273,7 +310,8 @@
         <li><b>Right-click and drag</b>: move the map; on a phone, <b>one finger</b> drags, <b>two fingers</b> pinch for the range</li>
         <li><b>⌂</b> or <kbd>Home</kbd>: back to the place set in the settings</li>
         <li><b>Click an aircraft</b> (map or list): its card, photo, route; the type opens its technical page; departure and arrival are clickable</li>
-        <li><b>Click an airport</b> (amber circle): codes, runways, links</li>
+        <li><b>Click an airport</b> (amber circle): codes, runways, weather, radio frequencies, overview</li>
+        <li><b>Binoculars</b> (phone): point at an aircraft in the sky, the app tells you which one it is</li>
         <li><kbd>Esc</kbd> or ✕: close the card</li>
       </ul>
       <h4>Search <kbd>/</kbd></h4>
@@ -305,6 +343,7 @@
       <ul>
         <li>Place: city or address, <b>My position</b>, or latitude / longitude</li>
         <li><b>Alerts</b>: low aircraft nearby, helicopter, rare aircraft, military or ★, emergency; banner on the radar (click: centre and follow), notification if the tab is hidden</li>
+        <li><b>Emergencies worldwide</b>: 🚨 next to “LIVE” (tap: go there) and red banner; the card explains the code</li>
         <li><b>Language</b> (Français / English) and <b>theme</b> (dark / light)</li>
         <li>Direct link: <code>?lat=43.6&amp;lon=3.88&amp;nom=Montpellier</code></li>
       </ul>
@@ -327,6 +366,7 @@
     </div>
     <div class="note" id="rNote">Astuce : clic droit sur un lieu dans OpenStreetMap ou Google Maps pour copier ses coordonnées.</div>
     <label class="coche"><input type="checkbox" id="rAlertes"> <span data-t>Alertes : avion bas tout près, hélicoptère, appareil rare ou militaire, urgence</span></label>
+    <label class="coche"><input type="checkbox" id="rUrgences"> <span data-t>Urgences dans le monde entier (7700, 7600, 7500)</span></label>
     <div class="ligne">
       <div><label for="rLangue">Langue · Language</label><select id="rLangue"><option value="fr">Français</option><option value="en">English</option></select></div>
       <div><label for="rTheme" data-t>Thème</label><select id="rTheme"><option value="sombre" data-t>Sombre</option><option value="clair" data-t>Clair</option></select></div>
@@ -343,7 +383,7 @@
 (function () {
   'use strict';
   // ------------------------------------------------------------------ réglages
-  var DEFAUT = { nom: '', lat: 48.8566, lon: 2.3522, alertes: true, regle: false, theme: 'sombre',
+  var DEFAUT = { nom: '', lat: 48.8566, lon: 2.3522, alertes: true, urgences: true, regle: false, theme: 'sombre',
                  langue: /^fr/i.test(navigator.language || 'fr') ? 'fr' : 'en' };
   var CLE = 'radar-avions.reglages';
   function lireReglages() {
@@ -409,6 +449,31 @@
     'Position non disponible': 'Position not available', 'ma position': 'my position', 'Ma position (à {m} m près)': 'My position (within {m} m)',
     'Position refusée ou introuvable': 'Position denied or unavailable'
   };
+  Object.assign(EN, {
+    'Urgences dans le monde entier (7700, 7600, 7500)': 'Emergencies worldwide (7700, 7600, 7500)',
+    'Urgences dans le monde : appuyer pour y aller': 'Emergencies worldwide: tap to go there',
+    'Urgence {s}': 'Emergency {s}', 'à {d} km': '{d} km away',
+    'Détresse : problème grave à bord (panne, malaise, incendie…) ; l\'équipage demande la priorité.': 'Distress: serious problem on board (failure, medical, fire…); the crew asks for priority.',
+    'Panne radio : l\'équipage ne peut plus parler au contrôle et suit une procédure prévue.': 'Radio failure: the crew can no longer talk to ATC and follows a set procedure.',
+    'Intervention illicite (détournement) : code d\'alerte de sécurité.': 'Unlawful interference (hijack): security alert code.',
+    'Vol sanitaire ou médical prioritaire.': 'Medical or ambulance flight with priority.',
+    'Carburant minimum : l\'avion doit atterrir sans attente.': 'Minimum fuel: the aircraft must land without delay.',
+    'Appareil en perdition.': 'Aircraft in distress (downed).',
+    'Un code d\'urgence peut aussi être affiché par erreur quelques instants.': 'An emergency code may also be set by mistake for a few moments.',
+    'Météo': 'Weather', 'Vent': 'Wind', 'calme': 'calm', 'variable': 'variable', 'rafales {g} kt': 'gusts {g} kt', 'Visibilité': 'Visibility',
+    'Nuages': 'Clouds', 'Température': 'Temperature', 'rosée {d} °C': 'dew point {d} °C', 'QNH': 'QNH', 'Conditions': 'Conditions',
+    'il y a {n} min': '{n} min ago', 'Fréquences radio': 'Radio frequencies', 'Présentation': 'Overview',
+    'peu': 'few', 'épars': 'scattered', 'fragmentés': 'broken', 'couvert': 'overcast', 'ciel clair': 'clear sky',
+    'Météo indisponible.': 'Weather unavailable.', 'Chargement…': 'Loading…',
+    'JUMELLES': 'BINOCULARS', 'Jumelles : visez un avion avec le téléphone': 'Binoculars: point the phone at an aircraft',
+    'Boussole en attente : bougez le téléphone en dessinant un 8.': 'Waiting for the compass: move the phone in a figure 8.',
+    'Boussole indisponible sur cet appareil.': 'Compass not available on this device.',
+    'Tenez le téléphone droit, en portrait, et visez le ciel.': 'Hold the phone upright, in portrait, and point it at the sky.',
+    'cap {a}° {r} · élévation {e}°': 'heading {a}° {r} · elevation {e}°', 'votre position': 'your position', 'centre de la carte': 'map centre',
+    'Aucun avion dans le viseur.': 'No aircraft in the sights.', 'Le plus proche du viseur : {n}, {h}.': 'Closest to the sights: {n}, {h}.',
+    'à droite': 'right', 'à gauche': 'left', 'plus haut': 'higher', 'plus bas': 'lower',
+    '{e}° au-dessus de l\'horizon': '{e}° above the horizon', 'Aucun avion autour de vous pour l\'instant.': 'No aircraft around you right now.'
+  });
   function t(s, v) {
     var r = LANG === 'en' && EN[s] != null ? EN[s] : s;
     if (v) Object.keys(v).forEach(function (k) { r = r.split('{' + k + '}').join(v[k]); });
@@ -515,7 +580,7 @@
     AERO.charge = cle;
     try {
       var m = JSON.parse(localStorage.getItem(CLE + '.aeroports') || 'null');
-      if (m && m.v === 6 && m.cle === cle && Date.now() - m.t < 30 * 86400000) { AERO.cle = cle; AERO.lat = la0; AERO.lon = lo0; AERO.aero = m.aero; AERO.pistes = m.pistes; AERO.charge = ''; return; }
+      if (m && m.v === 7 && m.cle === cle && Date.now() - m.t < 30 * 86400000) { AERO.cle = cle; AERO.lat = la0; AERO.lon = lo0; AERO.aero = m.aero; AERO.pistes = m.pistes; AERO.charge = ''; return; }
     } catch (e) { }
     var kxx = 111.32 * Math.cos(R.lat * Math.PI / 180);
     function pres(la, lo, r) { var dx = (lo - R.lon) * kxx, dy = (la - R.lat) * 111.32; return dx * dx + dy * dy < r * r; }
@@ -532,7 +597,7 @@
         var nom = c[3].replace(/\s*(international\s+)?(airport|aerodrome|airfield|air base)\s*$/i, '')
                       .replace(/^(a[ée]roport|a[ée]rodrome|base a[ée]rienne)( international)?( de la| de l'| de| d'| du| des)?\s*/i, '');
         aero.push([la, lo, code, nom, grand, { nom: c[3], type: type, alt: c[6] ? Math.round(c[6] * 0.3048) : null,
-          ville: c[10], pays: c[8], regulier: c[11] === 'yes', icao: c[12] || c[14], iata: iata, site: c[16], wiki: c[17], pistes: [] }]);
+          ident: c[1], ville: c[10], pays: c[8], regulier: c[11] === 'yes', icao: c[12] || c[14], iata: iata, site: c[16], wiki: c[17], pistes: [] }]);
         garde[c[0]] = aero[aero.length - 1][5]; centre[c[0]] = [la, lo];
       });
       lignesCsv(f[1], function (c) {                   // id airport_ref … length width … closed le_ident le_lat le_lon le_elev le_cap … he_lat he_lon
@@ -551,7 +616,7 @@
       });
       AERO.cle = cle; AERO.lat = la0; AERO.lon = lo0; AERO.aero = aero; AERO.pistes = pistes; AERO.echecs = 0; AERO.charge = '';
       if (/^apt:/.test(sel)) liste();                // fiche d'aéroport demandée par une recherche
-      try { localStorage.setItem(CLE + '.aeroports', JSON.stringify({ v: 6, cle: cle, t: Date.now(), aero: aero, pistes: pistes })); } catch (e) { }
+      try { localStorage.setItem(CLE + '.aeroports', JSON.stringify({ v: 7, cle: cle, t: Date.now(), aero: aero, pistes: pistes })); } catch (e) { }
     }).catch(function () {                             // réseau absent : on réessaie, de plus en plus espacé
       AERO.charge = ''; AERO.echecs = (AERO.echecs || 0) + 1;
       setTimeout(chargerAeroports, Math.min(600000, 30000 * AERO.echecs));
@@ -575,6 +640,11 @@
       (a.militaire ? '<span class="tag m">MIL</span>' : '') +
       (a.helico ? '<span class="tag h">' + t('HÉLICO') + '</span>' : '') +
       (a.liste || a.rare ? '<span class="tag lst">' + (a.liste ? '★' : 'RARE') + '</span>' : '');
+  }
+  function distKm(la1, lo1, la2, lo2) {
+    var p1 = la1 * Math.PI / 180, p2 = la2 * Math.PI / 180, dp = p2 - p1, dl = (lo2 - lo1) * Math.PI / 180;
+    var h = Math.pow(Math.sin(dp / 2), 2) + Math.cos(p1) * Math.cos(p2) * Math.pow(Math.sin(dl / 2), 2);
+    return 2 * 6371 * Math.asin(Math.sqrt(h));
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function rose(d) { return (LANG === 'en' ? ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] : ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'])[Math.round(d / 45) % 8]; }
@@ -1066,16 +1136,96 @@
       return '<div>' + t('Piste') + ' <b>' + esc(q[0]) + '</b>' + (q[1] ? ' · ' + q[1] + ' m' : '') + (q[2] ? ' × ' + q[2] + ' m' : '') +
         (sol ? ' · ' + esc(sol) : '') + (q[4] ? ' · ' + t('éclairée') : '') + '</div>';
     }).join('');
-    var wiki = (LANG === 'fr' && i.wiki) || 'https://' + LANG + '.wikipedia.org/w/index.php?search=' + encodeURIComponent(i.nom || code);
+    var wk = WIKI[LANG + ':' + (i.icao || code)];
+    var wiki = (wk && wk.url) || (LANG === 'fr' && i.wiki) || 'https://' + LANG + '.wikipedia.org/w/index.php?search=' + encodeURIComponent(i.nom || code);
+    var hautF = F.dataset.id === sel ? F.scrollTop : 0; F.dataset.id = sel;
     $('fc').innerHTML = '<h2>' + esc(code) + ' <small style="font-size:15px;color:#fbbf24">' + esc(TYPES_AERO[i.type] || t('Aérodrome')) + '</small></h2>' +
       '<div class="cie">' + esc(i.nom || v[3]) + (i.ville ? ' · ' + esc(i.ville) : '') + (i.pays ? ' · ' + esc(nomPays(i.pays)) : '') + '</div>' +
       '<div class="g" style="margin-top:12px">' + cases.map(function (c) { return '<div>' + c[0] + '<b>' + esc(String(c[1])) + '</b></div>'; }).join('') + '</div>' +
       (pistes ? '<div class="pistes">' + pistes + '</div>' : '') +
+      '<div class="plus" id="aeroPlus">' + aeroPlus(i, code) + '</div>' +
       '<div class="liens">' +
         '<a href="' + esc(wiki) + '" target="_blank" rel="noopener">' + t('Wikipédia ↗') + '</a>' +
         (i.site ? '<a href="' + esc(i.site) + '" target="_blank" rel="noopener">' + t('Site officiel ↗') + '</a>' : '') +
         '<a href="https://ourairports.com/airports/' + encodeURIComponent(i.icao || code) + '/" target="_blank" rel="noopener">OurAirports ↗</a>' +
       '</div>';
+    F.scrollTop = hautF;
+  }
+  // compléments de la fiche d'aéroport, chargés une fois puis gardés : météo (METAR, via le relais,
+  // 10 min), fréquences radio (OurAirports) et présentation (Wikipédia, dans la langue choisie)
+  var METARS = {}, FREQS = null, freqsCharge = false, WIKI = {};
+  function rafraichirAero() { if (/^apt:/.test(sel)) liste(); }
+  function aeroPlus(i, code) {
+    var icao = i.icao || '', h = '';
+    if (/^[A-Z0-9]{4}$/.test(icao)) {
+      var m = METARS[icao];
+      if (!m || Date.now() - m.t > 600000) {
+        if (!m || !m.charge) {
+          METARS[icao] = { t: m ? m.t : 0, d: m ? m.d : null, charge: 1 };
+          fetch('api/metar?ids=' + icao, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : []; })
+            .then(function (j) { METARS[icao] = { t: Date.now(), d: (j && j[0]) || false }; })
+            .catch(function () { METARS[icao] = { t: Date.now(), d: false }; })
+            .then(rafraichirAero);
+        }
+      }
+      m = METARS[icao];
+      h += '<h4>' + t('Météo') + '</h4>' + (m.d ? meteo(m.d) : m.d === false ? '<div class="resume">' + t('Météo indisponible.') + '</div>' : '<div class="resume">' + t('Chargement…') + '</div>');
+    }
+    if (!FREQS && !freqsCharge) {
+      freqsCharge = true;
+      fetch(OA + 'airport-frequencies.csv').then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+        .then(function (txt) {
+          var f = {};
+          lignesCsv(txt, function (c) { if (c[2] && c[5] && c[0] !== 'id') (f[c[2]] = f[c[2]] || []).push([c[3], c[4], c[5]]); });
+          FREQS = f;
+        })
+        .catch(function () { freqsCharge = false; })
+        .then(rafraichirAero);
+    }
+    var fr = FREQS && FREQS[i.ident || icao];
+    if (fr && fr.length) {
+      h += '<h4>' + t('Fréquences radio') + '</h4><div class="freq">' + fr.map(function (q) {
+        return '<b>' + esc(q[0]) + '</b> ' + esc(q[1] || '') + ' · ' + esc((+q[2]).toFixed(3)) + ' MHz';
+      }).join('<br>') + '</div>';
+    }
+    var cle = LANG + ':' + (icao || code), w = WIKI[cle];
+    if (!w) {
+      WIKI[cle] = { charge: 1 };
+      var q = '"' + (icao || code) + '" ' + (LANG === 'fr' ? 'aéroport' : 'airport');
+      fetch('https://' + LANG + '.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=1&prop=extracts|info&inprop=url&exintro=1&explaintext=1&exsentences=3&gsrsearch=' + encodeURIComponent(q))
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          var pg = j && j.query && j.query.pages, p = pg && pg[Object.keys(pg)[0]];
+          var ok = p && p.extract && (p.extract.indexOf(icao || code) >= 0 || (i.iata && p.extract.indexOf(i.iata) >= 0));
+          WIKI[cle] = ok ? { texte: p.extract, url: p.fullurl, titre: p.title } : { rien: 1 };
+        })
+        .catch(function () { WIKI[cle] = { rien: 1 }; })
+        .then(rafraichirAero);
+    } else if (w.texte) {
+      h += '<h4>' + t('Présentation') + '</h4><div class="resume">' + esc(w.texte) + '</div>';
+    }
+    return h;
+  }
+  function meteo(m) {
+    var cas = [], v;
+    if (m.wspd === 0) v = t('calme');
+    else v = (m.wdir === 'VRB' ? t('variable') : (m.wdir != null ? m.wdir + '°' : '')) + ' ' + m.wspd + ' kt (' + Math.round(m.wspd * 1.852) + ' km/h)' +
+             (m.wgst ? ', ' + t('rafales {g} kt', { g: m.wgst }) : '');
+    cas.push([t('Vent'), v]);
+    var vis = m.visib == null ? '—' : /\+/.test(String(m.visib)) ? '≥ 10 km' : (Math.round(parseFloat(m.visib) * 1.609 * 10) / 10) + ' km';
+    cas.push([t('Visibilité'), vis]);
+    var COUV = { FEW: 'peu', SCT: 'épars', BKN: 'fragmentés', OVC: 'couvert' };
+    var nu = (m.clouds || []).map(function (c) { return t(COUV[c.cover] || c.cover) + (c.base != null ? ' ' + Math.round(c.base * 0.3048 / 10) * 10 + ' m' : ''); }).join(', ');
+    if (!nu) nu = m.cover === 'CAVOK' ? 'CAVOK' : t('ciel clair');
+    cas.push([t('Nuages'), nu + (m.wxString ? ' · ' + m.wxString : '')]);
+    cas.push([t('Température'), m.temp != null ? m.temp + ' °C' + (m.dewp != null ? ' · ' + t('rosée {d} °C', { d: m.dewp }) : '') : '—']);
+    cas.push([t('QNH'), m.altim != null ? Math.round(m.altim) + ' hPa' : '—']);
+    var CAT = { VFR: '#16a34a', MVFR: '#2563eb', IFR: '#dc2626', LIFR: '#c026d3' };
+    var cat = m.fltCat ? '<span class="cat" style="background:' + (CAT[m.fltCat] || '#64748b') + '">' + esc(m.fltCat) + '</span>' : '—';
+    var age = m.obsTime ? Math.max(0, Math.round((Date.now() / 1000 - m.obsTime) / 60)) : null;
+    return '<div class="g">' + cas.map(function (c) { return '<div>' + c[0] + '<b style="font-size:14px">' + esc(c[1]) + '</b></div>'; }).join('') +
+      '<div>' + t('Conditions') + '<b style="font-size:14px">' + cat + (age != null ? ' <small style="font-size:11px;color:#8b97a6">' + t('il y a {n} min', { n: age }) + '</small>' : '') + '</b></div></div>' +
+      (m.rawOb ? '<div class="brut">' + esc(m.rawOb) + '</div>' : '');
   }
   function fiche() {
     if (/^apt:/.test(sel)) { ficheAero(); return; }
@@ -1099,12 +1249,24 @@
     var hautF = F.dataset.id === sel ? F.scrollTop : 0; F.dataset.id = sel;   // même avion : la fiche reste où on l'a fait défiler
     $('fc').innerHTML = '<h2>' + logo(tj) + esc(nom(a)) + badges(a) + '</h2>' +
       '<div class="cie">' + esc([tj && tj.cie, a.desc || a.rare].filter(Boolean).join(' · ') || ' ') + '</div>' +
-      (a.liste ? '<div class="cie" style="color:#f9a8d4">★ ' + esc(a.liste) + '</div>' : '') + traj +
+      (a.liste ? '<div class="cie" style="color:#f9a8d4">★ ' + esc(a.liste) + '</div>' : '') +
+      (a.urgence ? '<div class="urgx">' + esc(explication(a)) + '</div>' : '') + traj +
       '<div class="g">' + cases.map(function (c) { return '<div>' + c[0] + '<b>' + (c[2] ? c[1] : esc(c[1])) + '</b></div>'; }).join('') + '</div>' +
       '<div class="photo" id="photo"></div>' +
       '<a href="https://globe.adsb.lol/?icao=' + encodeURIComponent(a.id) + '" target="_blank" rel="noopener">' + t('Suivre sur globe.adsb.lol ↗') + '</a>';
     photo(a);
     F.scrollTop = hautF;
+  }
+  // ce que veut dire le code d'urgence (transpondeur ou champ « emergency » de l'ADS-B)
+  function explication(a) {
+    var codes = { '7700': 'Détresse : problème grave à bord (panne, malaise, incendie…) ; l\'équipage demande la priorité.',
+                  '7600': 'Panne radio : l\'équipage ne peut plus parler au contrôle et suit une procédure prévue.',
+                  '7500': 'Intervention illicite (détournement) : code d\'alerte de sécurité.' };
+    var types = { general: codes['7700'], nordo: codes['7600'], unlawful: codes['7500'], lifeguard: 'Vol sanitaire ou médical prioritaire.',
+                  minfuel: 'Carburant minimum : l\'avion doit atterrir sans attente.', downed: 'Appareil en perdition.' };
+    var x = codes[a.squawk] || types[a.emerg] || codes['7700'];
+    if (types[a.emerg] && types[a.emerg] !== x) x += ' ' + t(types[a.emerg]);
+    return (a.squawk ? a.squawk + ' — ' : '') + t(x) + ' ' + t('Un code d\'urgence peut aussi être affiché par erreur quelques instants.');
   }
   function choisir(id) { sel = sel === id ? null : id; filtre(); liste(); }
 
@@ -1169,6 +1331,7 @@
         vit: a.gs == null ? null : Math.round(a.gs * 1.852), route: a.track == null ? null : a.track,
         vz: Math.round((a.baro_rate || a.geom_rate || 0) * 0.0508) / 10,
         dist: Math.round(dc[0] * 10) / 10, cap: Math.round(dc[1]), squawk: squawk,
+        emerg: a.emergency && a.emergency !== 'none' ? a.emergency : '',
         helico: a.category === 'A7', militaire: !!((a.dbFlags || 0) & 1),
         urgence: (a.emergency != null && a.emergency !== 'none') || ['7500', '7600', '7700'].indexOf(squawk) >= 0,
         rare: TYPES_RARES[a.t] || '',
@@ -1248,16 +1411,204 @@
       alertesVues[a.id] = now;
       var titre = '✈ ' + nom(a) + ' — ' + motif, texte = [a.type, fmtAlt(a), a.dist + ' km'].filter(Boolean).join(' · ');
       var b = $('alerte'); b.textContent = titre + ' · ' + texte; b.style.display = 'block'; b.dataset.id = a.id;
+      delete b.dataset.monde; b.classList.remove('urg');
       clearTimeout(b.t); b.t = setTimeout(function () { b.style.display = 'none'; }, 20000);
       if (window.Notification && Notification.permission === 'granted' && document.hidden) {
         try { new Notification(titre, { body: texte, tag: a.id }); } catch (e) { }
       }
     });
   }
+  // ------------------------------------------------------------------ jumelles
+  // Le téléphone tenu droit sert de viseur : sa boussole et son inclinaison donnent la direction visée
+  // (dos du téléphone) ; chaque avion est placé selon son cap et sa hauteur vus depuis votre position.
+  var J = { on: false, v: null, vu: 0, abs: false, obs: null, src: '', ecr: [], vise: null, majTxt: 0, t0: 0 };
+  var jcv = $('jcv'), jctx = jcv.getContext('2d');
+  if ((window.DeviceOrientationEvent || 'ondeviceorientationabsolute' in window) && navigator.maxTouchPoints > 0 &&
+      window.matchMedia && matchMedia('(pointer: coarse)').matches) $('jumB').style.display = '';
+  function jumOrient(a, b, g) {
+    var A = a * Math.PI / 180, B = b * Math.PI / 180, G = g * Math.PI / 180;
+    var v = [-(Math.cos(A) * Math.sin(G) + Math.sin(A) * Math.sin(B) * Math.cos(G)),     // est
+             -(Math.sin(A) * Math.sin(G) - Math.cos(A) * Math.sin(B) * Math.cos(G)),     // nord
+             -(Math.cos(B) * Math.cos(G))];                                              // haut
+    if (J.v) { for (var i = 0; i < 3; i++) v[i] = J.v[i] * 0.75 + v[i] * 0.25; }        // lissage
+    var n = Math.hypot(v[0], v[1], v[2]) || 1;
+    J.v = [v[0] / n, v[1] / n, v[2] / n]; J.vu = Date.now();
+  }
+  function jumCapteurAbs(e) { if (e.alpha == null) return; J.abs = true; jumOrient(e.alpha, e.beta, e.gamma); }
+  function jumCapteur(e) { if (J.abs || e.alpha == null || !e.absolute) return; jumOrient(e.alpha, e.beta, e.gamma); }
+  function jumOuvrir() {
+    J.on = true; J.v = null; J.abs = false; J.t0 = Date.now(); J.vise = null;
+    J.obs = { lat: R.lat, lon: R.lon, alt: 0 }; J.src = t('centre de la carte');
+    $('jum').style.display = 'flex';
+    addEventListener('deviceorientationabsolute', jumCapteurAbs);
+    addEventListener('deviceorientation', jumCapteur);
+    if (navigator.geolocation) navigator.geolocation.getCurrentPosition(function (p) {
+      if (!J.on) return;
+      J.obs = { lat: p.coords.latitude, lon: p.coords.longitude, alt: p.coords.altitude || 0 }; J.src = t('votre position');
+      if (distKm(J.obs.lat, J.obs.lon, R.lat, R.lon) > 3) { suivi = null; allerA(J.obs.lat, J.obs.lon, t('ma position')); }
+    }, function () { }, { timeout: 15000, maximumAge: 60000, enableHighAccuracy: true });
+    requestAnimationFrame(jumDessine);
+  }
+  function jumFermer() {
+    J.on = false; $('jum').style.display = 'none';
+    removeEventListener('deviceorientationabsolute', jumCapteurAbs);
+    removeEventListener('deviceorientation', jumCapteur);
+  }
+  function norm180(d) { d = (d + 540) % 360 - 180; return d; }
+  function jumAvions() {                                  // cap, hauteur et distance de chaque avion vus de l'observateur
+    var o = km(J.obs.lat, J.obs.lon), l = [];
+    tous.forEach(function (a) {
+      if (a.sol || a.alt == null) return;
+      var p = estime(a), dx = p[0] - o[0], dy = p[1] - o[1], d = Math.hypot(dx, dy);
+      var chute = d * d * 0.0785 * 0.87;                  // courbure de la Terre (réfraction comprise), en m
+      l.push({ a: a, d: d, az: (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360,
+               el: Math.atan2(a.alt - (J.obs.alt || 0) - chute, d * 1000) * 180 / Math.PI });
+    });
+    return l;
+  }
+  function jumDessine() {
+    if (!J.on) return;
+    requestAnimationFrame(jumDessine);
+    var dpr = window.devicePixelRatio || 1, w = jcv.clientWidth, h = jcv.clientHeight;
+    if (!w || !h) return;
+    if (jcv.width !== Math.round(w * dpr) || jcv.height !== Math.round(h * dpr)) { jcv.width = Math.round(w * dpr); jcv.height = Math.round(h * dpr); }
+    var c = jctx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+    var clair = R.theme === 'clair', encre = clair ? '15,23,42' : '226,232,240';
+    c.font = '12px Roboto,"Segoe UI",sans-serif'; c.textAlign = 'center';
+    if (!J.v) {
+      c.fillStyle = 'rgba(' + encre + ',.8)';
+      c.fillText(Date.now() - J.t0 > 4000 ? t('Boussole indisponible sur cet appareil.') : t('Boussole en attente : bougez le téléphone en dessinant un 8.'), w / 2, h / 2);
+      return;
+    }
+    var camAz = (Math.atan2(J.v[0], J.v[1]) * 180 / Math.PI + 360) % 360, camEl = Math.asin(Math.max(-1, Math.min(1, J.v[2]))) * 180 / Math.PI;
+    var pxd = w / 50, cx = w / 2, cy = h / 2;                // champ de 50° de large
+    // sol, horizon et repères de hauteur
+    var yH = cy + camEl * pxd;
+    c.fillStyle = clair ? 'rgba(148,163,184,.25)' : 'rgba(30,41,59,.6)'; c.fillRect(0, Math.max(0, yH), w, h);
+    c.strokeStyle = 'rgba(' + encre + ',.15)'; c.lineWidth = 1;
+    for (var e = 10; e <= 80; e += 10) { var y = cy - (e - camEl) * pxd; if (y > -5 && y < h + 5) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); c.textAlign = 'left'; c.fillStyle = 'rgba(' + encre + ',.45)'; c.fillText(e + '°', 4, y - 3); } }
+    c.strokeStyle = 'rgba(' + encre + ',.5)'; c.beginPath(); c.moveTo(0, yH); c.lineTo(w, yH); c.stroke();
+    // boussole en haut
+    c.textAlign = 'center';
+    for (var d = Math.ceil((camAz - 30) / 5) * 5; d <= camAz + 30; d += 5) {
+      var x = cx + norm180(d - camAz) * pxd, dd = (d + 360) % 360, gros = dd % 45 === 0;
+      c.strokeStyle = 'rgba(' + encre + ',' + (gros ? '.8' : '.35') + ')'; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, gros ? 12 : 6); c.stroke();
+      if (gros) { c.fillStyle = 'rgba(' + encre + ',.9)'; c.font = 'bold 12px Roboto,"Segoe UI",sans-serif'; c.fillText(rose(dd), x, 26); }
+      else if (dd % 15 === 0) { c.fillStyle = 'rgba(' + encre + ',.5)'; c.font = '10px Roboto,"Segoe UI",sans-serif'; c.fillText(dd + '°', x, 22); }
+    }
+    // viseur
+    c.strokeStyle = clair ? 'rgba(2,132,199,.9)' : 'rgba(56,189,248,.9)'; c.lineWidth = 2;
+    c.beginPath(); c.arc(cx, cy, 5 * pxd, 0, 7); c.stroke();
+    c.beginPath(); c.moveTo(cx - 8, cy); c.lineTo(cx + 8, cy); c.moveTo(cx, cy - 8); c.lineTo(cx, cy + 8); c.stroke();
+    // avions
+    var l = jumAvions(), meilleur = null;
+    J.ecr = [];
+    l.forEach(function (s) {
+      s.dAz = norm180(s.az - camAz); s.dEl = s.el - camEl;
+      s.sep = Math.hypot(s.dAz * Math.cos(s.el * Math.PI / 180), s.dEl);
+      if (!meilleur || s.sep < meilleur.sep) meilleur = s;
+      var x = cx + s.dAz * pxd, y = cy - s.dEl * pxd;
+      if (x < -20 || x > w + 20 || y < -20 || y > h + 20) return;
+      var r = Math.max(3, Math.min(9, 9 - s.d / 15));
+      c.fillStyle = couleur(s.a); c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+      c.strokeStyle = clair ? 'rgba(15,23,42,.6)' : 'rgba(0,0,0,.6)'; c.lineWidth = 1; c.stroke();
+      c.font = '11px Roboto,"Segoe UI",sans-serif'; c.textAlign = 'left';
+      c.lineWidth = 3; c.strokeStyle = clair ? 'rgba(255,255,255,.9)' : 'rgba(5,7,11,.85)'; c.strokeText(nom(s.a), x + r + 3, y + 4);
+      c.fillStyle = clair ? '#0f172a' : '#f1f5f9'; c.fillText(nom(s.a), x + r + 3, y + 4);
+      J.ecr.push({ id: s.a.id, x: x, y: y });
+    });
+    J.vise = meilleur && meilleur.sep < 6 ? meilleur : null;
+    if (J.vise) { c.strokeStyle = '#f472b6'; c.lineWidth = 2.5; c.beginPath(); c.arc(cx + J.vise.dAz * pxd, cy - J.vise.dEl * pxd, 14, 0, 7); c.stroke(); }
+    if (Date.now() - J.majTxt > 300) { J.majTxt = Date.now(); jumTextes(camAz, camEl, l, meilleur); }
+  }
+  function jumIndice(s) {
+    var p = [];
+    if (Math.abs(s.dAz) >= 2) p.push((s.dAz > 0 ? '→ ' + t('à droite') : '← ' + t('à gauche')) + ' ' + Math.round(Math.abs(s.dAz)) + '°');
+    if (Math.abs(s.dEl) >= 2) p.push((s.dEl > 0 ? '↑ ' + t('plus haut') : '↓ ' + t('plus bas')) + ' ' + Math.round(Math.abs(s.dEl)) + '°');
+    return p.join(', ');
+  }
+  function jumTextes(camAz, camEl, l, meilleur) {
+    $('jCap').textContent = t('cap {a}° {r} · élévation {e}°', { a: Math.round(camAz), r: rose(camAz), e: (camEl >= 0 ? '+' : '') + Math.round(camEl) }) + ' · ' + J.src;
+    var s = J.vise, I = $('jInfo');
+    if (s) {
+      var tj = s.a.trajet;
+      I.innerHTML = '<div class="n" style="color:' + couleur(s.a) + '">' + esc(nom(s.a)) + badges(s.a) + '</div>' +
+        '<div>' + esc([tj && (tj.deCode || tj.de) ? (tj.de || tj.deCode) + ' → ' + (tj.vers || tj.versCode) : '', tj && tj.cie, s.a.desc || s.a.type].filter(Boolean).join(' · ')) + '</div>' +
+        '<div>' + esc([fmtAlt(s.a), Math.round(s.d * 10) / 10 + ' km', t('{e}° au-dessus de l\'horizon', { e: Math.round(s.el) })].join(' · ')) + '</div>';
+    } else if (meilleur) {
+      I.innerHTML = '<div>' + esc(t('Aucun avion dans le viseur.')) + '</div><div>' + esc(t('Le plus proche du viseur : {n}, {h}.', { n: nom(meilleur.a), h: jumIndice(meilleur) })) + '</div>' +
+        '<div style="color:#8b97a6;font-size:12px">' + esc(t('Tenez le téléphone droit, en portrait, et visez le ciel.')) + '</div>';
+    } else I.innerHTML = '<div>' + esc(t('Aucun avion autour de vous pour l\'instant.')) + '</div>';
+    $('jListe').innerHTML = l.slice().sort(function (x, y) { return x.sep - y.sep; }).slice(0, 6).map(function (x) {
+      return '<div data-id="' + esc(x.a.id) + '" style="--c:' + couleur(x.a) + '"><span>' + esc(nom(x.a)) + ' · ' + esc(fmtAlt(x.a)) + ' · ' + Math.round(x.d) + ' km</span><small>' + esc(jumIndice(x) || '◎') + '</small></div>';
+    }).join('');
+  }
+  function jumChoisir(id) { jumFermer(); suivi = null; sel = id; filtre(); liste(); }
+  $('jumB').addEventListener('click', jumOuvrir);
+  $('jFermer').addEventListener('click', jumFermer);
+  $('jListe').addEventListener('click', function (e) { var d = e.target.closest('div[data-id]'); if (d) jumChoisir(d.dataset.id); });
+  jcv.addEventListener('click', function (e) {
+    var b = jcv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, best = null, bd = 32 * 32;
+    J.ecr.forEach(function (s) { var d = (s.x - x) * (s.x - x) + (s.y - y) * (s.y - y); if (d < bd) { bd = d; best = s; } });
+    if (best) jumChoisir(best.id);
+  });
+
+  // urgences dans le monde entier : relevé du relais toutes les minutes (7700, 7600, 7500)
+  var urgMonde = [], urgVues = {}, iUrg = 0, minuterieUrg = null;
+  function releveUrgences() {
+    clearTimeout(minuterieUrg);
+    if (R.urgences === false || location.protocol === 'file:') { urgMonde = []; majUrg(); minuterieUrg = setTimeout(releveUrgences, 60000); return; }
+    fetch('api/urgences', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j) return;
+        var l = [], vu = {};
+        (j.r || []).forEach(function (x) {
+          (x.ac || x.aircraft || []).forEach(function (a) {
+            var hex = (a.hex || '').toLowerCase();
+            if (a.lat == null || !hex || vu[hex]) return;
+            vu[hex] = 1; l.push(a);
+          });
+        });
+        urgMonde = l; majUrg();
+        l.forEach(function (a) {
+          var hex = a.hex.toLowerCase();
+          if (urgVues[hex]) return;
+          urgVues[hex] = Date.now();
+          var b = $('alerte'), sq = a.squawk || '';
+          b.textContent = '🚨 ' + t('Urgence {s}', { s: sq }) + ' — ' + ((a.flight || a.r || hex).trim()) +
+            [a.t, a.alt_baro === 'ground' ? t('au sol') : a.alt_baro != null ? Math.round(a.alt_baro * 0.3048).toLocaleString(LOC) + ' m' : '',
+             t('à {d} km', { d: Math.round(distKm(maison.lat, maison.lon, a.lat, a.lon)).toLocaleString(LOC) })]
+              .filter(Boolean).map(function (x) { return ' · ' + x; }).join('');
+          b.dataset.id = hex; b.dataset.monde = '1'; b.classList.add('urg'); b.style.display = 'block';
+          clearTimeout(b.t); b.t = setTimeout(function () { b.style.display = 'none'; }, 30000);
+        });
+      })
+      .catch(function () { })
+      .then(function () { minuterieUrg = setTimeout(releveUrgences, 60000); });
+  }
+  function majUrg() {
+    var u = $('urg'), n = R.urgences === false ? 0 : urgMonde.length;
+    u.style.display = n ? 'inline-block' : 'none';
+    u.textContent = '🚨 ' + n;
+  }
+  function allerUrgence(a) {
+    if (!a) return;
+    if (portee() > 100) { iPortee = PORTEES.indexOf(100); memoVue(); }
+    suivi = sel = a.hex || '';
+    R.lat = a.lat; R.lon = a.lon; centre();
+    traite({ aircraft: [a] });                           // affiché tout de suite, le relevé complet suit
+    nomVue = t('{n} suivi', { n: (a.flight || a.r || a.hex || '').trim() });
+    filtre(); releve(); liste();
+  }
+  $('urg').addEventListener('click', function () { if (urgMonde.length) allerUrgence(urgMonde[iUrg++ % urgMonde.length]); });
+
   // clic sur l'alerte : la carte se centre sur l'avion, ouvre sa fiche et le suit
   $('alerte').addEventListener('click', function () {
     this.style.display = 'none';
-    var id = this.dataset.id, a = tous.filter(function (x) { return x.id === id; })[0];
+    var id = this.dataset.id;
+    if (this.dataset.monde) { allerUrgence(urgMonde.filter(function (x) { return (x.hex || '').toLowerCase() === id; })[0]); return; }
+    var a = tous.filter(function (x) { return x.id === id; })[0];
     if (!a) return;
     suivi = sel = id; nomVue = t('{n} suivi', { n: nom(a) });
     R.lat = a.lat; R.lon = a.lon; centre(); recalcule(); releve(); liste();
@@ -1265,7 +1616,7 @@
 
   // ------------------------------------------------------------------ réglages (fenêtre)
   function ouvrirReglages() {
-    $('rNom').value = R.nom; $('rLat').value = maison.lat; $('rLon').value = maison.lon; $('rAlertes').checked = R.alertes;
+    $('rNom').value = R.nom; $('rLat').value = maison.lat; $('rLon').value = maison.lon; $('rAlertes').checked = R.alertes; $('rUrgences').checked = R.urgences !== false;
     $('rLangue').value = LANG; $('rTheme').value = R.theme === 'clair' ? 'clair' : 'sombre';
     $('rNote').textContent = t('Astuce : clic droit sur un lieu dans OpenStreetMap ou Google Maps pour copier ses coordonnées.');
     $('reg').style.display = 'flex'; $('rNom').focus();
@@ -1273,6 +1624,7 @@
   function fermerReglages() { $('reg').style.display = 'none'; }
   // appli Android : le bouton Retour ferme ce qui est ouvert ; renvoie false s'il n'y a rien à fermer
   window.retourAndroid = function () {
+    if (J.on) { jumFermer(); return true; }
     if ($('aide').style.display === 'flex') { aide(false); return true; }
     if ($('reg').style.display === 'flex') { fermerReglages(); return true; }
     if ($('sugg').style.display === 'block') { $('sugg').style.display = 'none'; $('q').blur(); return true; }
@@ -1327,9 +1679,9 @@
     var bouge = la !== maison.lat || lo !== maison.lon || deplace();
     maison = { lat: la, lon: lo };
     var langueAvant = LANG;
-    R = { nom: $('rNom').value.trim(), lat: la, lon: lo, alertes: $('rAlertes').checked, regle: true,
+    R = { nom: $('rNom').value.trim(), lat: la, lon: lo, alertes: $('rAlertes').checked, urgences: $('rUrgences').checked, regle: true,
           langue: $('rLangue').value, theme: $('rTheme').value };
-    appliquerTheme();
+    appliquerTheme(); majUrg();
     try { localStorage.setItem(CLE, JSON.stringify(R)); } catch (er) { }
     if (R.langue !== langueAvant) {                      // autre langue : la page se recharge dans la nouvelle
       if (location.search) history.replaceState(null, '', location.pathname);
@@ -1346,6 +1698,7 @@
   }
   addEventListener('keydown', function (e) {
     if (e.target === $('q')) return;                     // on tape dans la recherche
+    if (J.on) { if (e.key === 'Escape') jumFermer(); return; }
     if ($('aide').style.display === 'flex') { if (e.key === 'Escape' || e.key === '?') aide(false); return; }
     if (e.key === '?') { aide(true); return; }
     if ($('reg').style.display === 'flex') { if (e.key === 'Escape') fermerReglages(); return; }
@@ -1566,6 +1919,7 @@
   majFond();
 
   setInterval(liste, 5000);
+  setTimeout(releveUrgences, 3000);
   (function boucle() { dessine(); setTimeout(function () { requestAnimationFrame(boucle); }, 60); })();
   addEventListener('resize', function () { dessine(); liste(); });
   filtre(); liste();

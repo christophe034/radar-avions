@@ -40,8 +40,9 @@ class Relais {
         final String nom, point, indicatif, immat, hex;
         long pause, dernier;
         int refus;
-        Source(String nom, String point, String indicatif, String immat, String hex) {
-            this.nom = nom; this.point = point; this.indicatif = indicatif; this.immat = immat; this.hex = hex;
+        final String sqk;
+        Source(String nom, String point, String indicatif, String immat, String hex, String sqk) {
+            this.nom = nom; this.point = point; this.indicatif = indicatif; this.immat = immat; this.hex = hex; this.sqk = sqk;
         }
     }
 
@@ -58,15 +59,19 @@ class Relais {
     private final Context ctx;
     private final Source[] sources = {
         new Source("adsb.lol", "https://api.adsb.lol/v2/point/%s/%s/%d",
-                "https://api.adsb.lol/v2/callsign/%s", "https://api.adsb.lol/v2/reg/%s", "https://api.adsb.lol/v2/hex/%s"),
+                "https://api.adsb.lol/v2/callsign/%s", "https://api.adsb.lol/v2/reg/%s", "https://api.adsb.lol/v2/hex/%s",
+                "https://api.adsb.lol/v2/sqk/%s"),
         new Source("adsb.fi", "https://opendata.adsb.fi/api/v2/lat/%s/lon/%s/dist/%d",
                 "https://opendata.adsb.fi/api/v2/callsign/%s", "https://opendata.adsb.fi/api/v2/registration/%s",
-                "https://opendata.adsb.fi/api/v2/hex/%s")
+                "https://opendata.adsb.fi/api/v2/hex/%s", "https://opendata.adsb.fi/api/v2/sqk/%s")
     };
     private int source = 0;
     private long depuis = 0;
     private final Map<String, Releve> releves = new HashMap<>();
     private volatile Map<String, String> liste = new HashMap<>();
+    private byte[] urgences = null;
+    private long urgencesQuand = 0;
+    private final Map<String, Releve> metars = new HashMap<>();
     private long listeVerifiee = 0;
 
     Relais(Context ctx) {
@@ -93,6 +98,14 @@ class Relais {
                 String l = enTeteListe(r.corps);
                 if (l != null) entetes.put("X-Radar-Liste", l);
                 return reponse(200, "application/json", r.corps, entetes);
+            }
+            if (chemin.equals("/api/urgences")) {
+                return reponse(200, "application/json", urgences(), null);
+            }
+            if (chemin.equals("/api/metar")) {
+                byte[] r = metar(u.getQueryParameter("ids"));
+                if (r == null) return texte(400, "code invalide");
+                return reponse(200, "application/json", r, null);
             }
             if (chemin.equals("/api/vol")) {
                 byte[] r = vol(u.getQueryParameter("q"));
@@ -153,6 +166,43 @@ class Relais {
         }
         if (c != null && maintenant - c.quand < 180000) return c;           // dernier relevé de la zone
         throw new IOException(erreur);
+    }
+
+    // ------------------------------------------------------------------ urgences et météo
+
+    /** Avions en 7700, 7600, 7500 dans le monde entier, gardés 60 s : {"r":[7700, 7600, 7500]}. */
+    private synchronized byte[] urgences() {
+        if (urgences != null && System.currentTimeMillis() - urgencesQuand < 60000) return urgences;
+        StringBuilder b = new StringBuilder("{\"r\":[");
+        String[] codes = {"7700", "7600", "7500"};
+        for (int i = 0; i < codes.length; i++) {
+            String morceau = "{\"ac\":[]}";
+            for (Source s : sources) {
+                if (System.currentTimeMillis() < s.pause) continue;
+                try { morceau = new String(telecharger(String.format(Locale.ROOT, s.sqk, codes[i]), 15000), UTF8); break; }
+                catch (Refus e) { if (e.code == 429) s.pause = System.currentTimeMillis() + 30000; }
+                catch (IOException e) { /* source suivante */ }
+            }
+            b.append(i == 0 ? "" : ",").append(morceau);
+        }
+        urgences = b.append("]}").toString().getBytes(UTF8);
+        urgencesQuand = System.currentTimeMillis();
+        return urgences;
+    }
+
+    /** Météo (METAR) d'un aéroport, gardée 10 min. */
+    private synchronized byte[] metar(String id) {
+        if (id == null) return null;
+        id = id.trim().toUpperCase(Locale.ROOT);
+        if (!id.matches("[A-Z0-9]{3,4}")) return null;
+        Releve c = metars.get(id);
+        if (c != null && System.currentTimeMillis() - c.quand < 600000) return c.corps;
+        byte[] corps;
+        try { corps = telecharger("https://aviationweather.gov/api/data/metar?format=json&ids=" + id, 15000); }
+        catch (IOException e) { corps = "[]".getBytes(UTF8); }
+        if (corps.length == 0) corps = "[]".getBytes(UTF8);
+        metars.put(id, new Releve(corps, System.currentTimeMillis(), id));
+        return corps;
     }
 
     // ------------------------------------------------------------------ recherche d'un vol
