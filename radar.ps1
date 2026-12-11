@@ -25,9 +25,14 @@ $fichiers = @{ '/' = 'index.html'; '/index.html' = 'index.html' }
 
 # Même format de réponse (readsb) ; on passe à la suivante si l'une refuse (429…)
 $sources = @(
-    @{ nom = 'adsb.lol'; url = 'https://api.adsb.lol/v2/point/{0}/{1}/{2}' },
-    @{ nom = 'adsb.fi';  url = 'https://opendata.adsb.fi/api/v2/lat/{0}/lon/{1}/dist/{2}' }
+    @{ nom = 'adsb.lol'; url = 'https://api.adsb.lol/v2/point/{0}/{1}/{2}'; pause = [DateTime]::MinValue; refus = 0; dernier = [DateTime]::MinValue },
+    @{ nom = 'adsb.fi';  url = 'https://opendata.adsb.fi/api/v2/lat/{0}/lon/{1}/dist/{2}'; pause = [DateTime]::MinValue; refus = 0; dernier = [DateTime]::MinValue }
 )
+# Relevés gardés par zone (plusieurs onglets ne se volent pas le cache) ; au plus un appel toutes les
+# 3 s par source ; après un refus « trop de demandes » (429), la source est laissée en pause 30 s,
+# puis 1, 2, 4 min… (5 min au plus) et, pendant ce temps, on sert le dernier relevé de la zone.
+$caches = @{}
+$ESPACE_S = 3
 # Source en cours, dernier relevé (gardé 10 s : plusieurs onglets ne multiplient pas les appels)
 $etat = @{ source = 0; depuis = [DateTime]::MinValue; cle = ''; quand = [DateTime]::MinValue; corps = $null; nom = '' }
 
@@ -90,26 +95,48 @@ function Get-Url([string]$url, [int]$delai = 15000) {
     } finally { $rep.Close() }
 }
 
+function Use-Cache($c) {
+    $etat.corps = $c.corps; $etat.quand = $c.quand; $etat.nom = $c.nom
+}
+
 function Update-Avions([double]$lat, [double]$lon, [int]$nm) {
     $la = $lat.ToString('F4', $inv); $lo = $lon.ToString('F4', $inv)
     $cle = "$la/$lo/$nm"
-    if ($etat.cle -eq $cle -and ((Get-Date) - $etat.quand).TotalSeconds -lt 10) { return }
-    if ($etat.source -ne 0 -and ((Get-Date) - $etat.depuis).TotalMinutes -ge 10) { $etat.source = 0 }
+    $maintenant = Get-Date
+    $c = $caches[$cle]
+    if ($c -and ($maintenant - $c.quand).TotalSeconds -lt 10) { Use-Cache $c; return }
+    if ($etat.source -ne 0 -and ($maintenant - $etat.depuis).TotalMinutes -ge 10) { $etat.source = 0 }
     $erreur = $null
     for ($essai = 0; $essai -lt $sources.Count; $essai++) {
-        $s = $sources[$etat.source]
+        $s = $sources[($etat.source + $essai) % $sources.Count]
+        if ($maintenant -lt $s.pause) { $erreur = "$($s.nom) en pause encore $([int]($s.pause - $maintenant).TotalSeconds) s (trop de demandes)"; continue }
+        if (($maintenant - $s.dernier).TotalSeconds -lt $ESPACE_S) { $erreur = "$($s.nom) : appel trop rapproché"; continue }
+        $s.dernier = $maintenant
         try {
-            $etat.corps = Get-Url ($s.url -f $la, $lo, $nm)
-            $etat.cle = $cle; $etat.quand = Get-Date; $etat.nom = $s.nom
+            $corps = Get-Url ($s.url -f $la, $lo, $nm)
+            $s.refus = 0
+            $caches[$cle] = @{ corps = $corps; quand = Get-Date; nom = $s.nom }
+            foreach ($k in @($caches.Keys)) { if (((Get-Date) - $caches[$k].quand).TotalMinutes -gt 5) { $caches.Remove($k) } }
+            Use-Cache $caches[$cle]
             return
         } catch {
-            $erreur = "$($s.nom) : $($_.Exception.InnerException.Message)"
-            if (-not $_.Exception.InnerException) { $erreur = "$($s.nom) : $($_.Exception.Message)" }
-            Write-Journal "source refusée, $erreur"
-            $etat.source = ($etat.source + 1) % $sources.Count
-            $etat.depuis = Get-Date
+            $ex = if ($_.Exception.InnerException) { $_.Exception.InnerException } else { $_.Exception }
+            $erreur = "$($s.nom) : $($ex.Message)"
+            $code = 0
+            if ($ex.Response) { $code = [int]$ex.Response.StatusCode }
+            if ($code -eq 429) {
+                $s.refus++
+                $attente = [Math]::Min(300, 30 * [Math]::Pow(2, $s.refus - 1))
+                $s.pause = (Get-Date).AddSeconds($attente)
+                Write-Journal "$($s.nom) : trop de demandes (429), pause de $attente s"
+            } else {
+                Write-Journal "source refusée, $erreur"
+            }
+            if ($s -eq $sources[$etat.source]) { $etat.source = ($etat.source + 1) % $sources.Count; $etat.depuis = Get-Date }
         }
     }
+    # aucune source disponible : le dernier relevé de cette zone, s'il a moins de 3 min
+    if ($c -and ($maintenant - $c.quand).TotalMinutes -lt 3) { Use-Cache $c; return }
     throw $erreur
 }
 
