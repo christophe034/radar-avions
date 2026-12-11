@@ -72,6 +72,8 @@ L'action GitHub `.github/workflows/release.yml` crée alors la release avec l'AP
   hex, ou un lieu. Le choix centre la carte et ouvre la fiche ; un vol est **suivi** (la carte reste
   centrée dessus) jusqu'à fermer sa fiche, déplacer la carte ou revenir avec **⌂**.
 - **+ / −**, la molette ou les touches `+` et `-` : portée de 3 à 450 km (450 km : limite des sources).
+- Les **trois boutons ronds** sous ⚙ et ? (en haut à droite, hors du radar ; le choix s'affiche un
+  instant) :
 - **Sombre / Gris / Satellite / Relief / Plan / Contours** : fond de carte, un clic pour passer
   au suivant (le choix est gardé).
 - **En vol / Tous / < 3 000 m / > 3 000 m** : quels avions afficher ; **max 32** : combien au plus (8 à 128).

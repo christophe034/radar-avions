@@ -14,13 +14,16 @@
   #radar canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
   .btns{position:absolute;display:flex;gap:6px}
   .btns.hg{left:0;top:0;flex-direction:column}
-  .btns.hd{right:0;top:0}
-  .btns.bd{right:0;bottom:0}
+  /* à droite, dans le coin (hors du cercle) : ⚙ ? puis les trois pastilles rondes, en colonne */
+  .colD{position:absolute;right:0;top:0;display:flex;flex-direction:column;gap:6px}
+  .colD .btns{position:static;flex-direction:column}
+  .btns.bd .b{width:38px;padding:0}
   .b{min-width:38px;height:38px;padding:0 10px;border-radius:19px;border:1px solid rgba(148,163,184,.35);background:rgba(15,23,42,.8);color:#e2e8f0;font:600 14px inherit;font-family:inherit;display:flex;align-items:center;justify-content:center;box-sizing:border-box;cursor:pointer}
   .b:hover{border-color:rgba(56,189,248,.7)}
-  .b .ico{display:none;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+  .b .ico{display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+  .b .t{display:none}
   .b .ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-  #bulle{display:none;position:fixed;left:50%;top:56px;transform:translateX(-50%);background:rgba(15,23,42,.95);border:1px solid rgba(56,189,248,.6);
+  #bulle{display:block;position:fixed;left:calc(min(65vw, 100vh - 20px) / 2 + 12px);top:56px;transform:translateX(-50%);background:rgba(15,23,42,.95);border:1px solid rgba(56,189,248,.6);
     color:#e2e8f0;padding:6px 14px;border-radius:14px;font-size:14px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}
   .b:active{background:rgba(56,189,248,.35)}
   #side{flex:1;min-width:0;display:flex;flex-direction:column}
@@ -162,6 +165,7 @@
   body.clair #reg input[type=text],body.clair #reg input[type=number],body.clair #reg select{background:#f8fafc;border-color:#cbd5e1;color:#0f172a}
   /* téléphone couché (écran large mais bas) : boutons en colonnes de part et d'autre du radar */
   @media (min-aspect-ratio: 1/1) and (max-height: 560px){
+    .colD{display:contents}
     #w{gap:10px;padding:6px 10px}
     #radar{height:100%;max-width:none;aspect-ratio:auto;display:grid;flex:0 0 auto;
       grid-template-columns:auto auto auto;grid-template-rows:minmax(0,1fr) auto;column-gap:6px;row-gap:2px}
@@ -175,10 +179,11 @@
     .b .t{display:none}
     #credits{grid-row:2;grid-column:1/-1;position:static;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     #alerte{max-width:70%;font-size:13px;padding:6px 12px}
-    #bulle{display:block}
+    #bulle{display:block;left:50%}
   }
   /* écran en hauteur (téléphone, fenêtre étroite) : radar au-dessus, liste dessous */
   @media (max-aspect-ratio: 1/1){
+    .colD{display:contents}
     #w{flex-direction:column;gap:6px}
     /* boutons autour du radar (pas dessus), alerte juste au-dessus de la recherche */
     /* + − ⌂ à gauche et ⚙ ? à droite, en colonne ; fond, filtre, max en haut, en pastilles */
@@ -190,13 +195,13 @@
     .btns.hg{position:relative;z-index:3}                 /* au-dessus de la rangée des pastilles */
     #ici,#maison{position:absolute;left:44px;top:0}        /* ◎ ou ⌂ à droite du +, hors du radar */
     .btns.hd{grid-row:1/3;grid-column:3;align-self:start;flex-direction:column}
-    .btns.bd{grid-row:1;grid-column:2;justify-content:center}
+    .btns.bd,.colD .btns.bd{grid-row:1;grid-column:2;justify-content:center;flex-direction:row}
     .btns.bd .b{width:38px;padding:0}
     .b .ico{display:inline-flex}
     .b .t{display:none}
     #credits{grid-row:3;grid-column:1/-1;position:static;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     #alerte{grid-row:4;grid-column:1/-1;position:static;transform:none;max-width:none;font-size:14px;padding:8px 14px}
-    #bulle{display:block}
+    #bulle{display:block;left:50%}
     #side{margin-top:4px;min-height:0}
     #fiche{overflow-y:auto}
   }
@@ -213,6 +218,7 @@
       <div class="b" id="ici" title="Centrer sur ma position"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/></svg></div>
       <div class="b" id="maison" title="Revenir au lieu choisi (touche Origine)" style="display:none">⌂</div>
     </div>
+    <div class="colD">
     <div class="btns hd">
       <div class="b" id="regler" title="Réglages : lieu, alertes, langue, thème">⚙</div>
       <div class="b" id="aideB" title="Aide (touche ?)">?</div>
@@ -222,6 +228,7 @@
       <div class="b" id="fond" title="Fond de carte (clic : suivant)">Sombre</div>
       <div class="b" id="filtre" title="Quels avions afficher">Tous</div>
       <div class="b" id="max" title="Nombre maximum d'avions">max 32</div>
+    </div>
     </div>
     <div id="credits">Avions <a href="https://adsb.lol" target="_blank" rel="noopener">adsb.lol</a> · trajets adsbdb · carte © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a></div>
   </div>
