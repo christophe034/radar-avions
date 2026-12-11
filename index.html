@@ -91,6 +91,7 @@
     <div class="btns hg">
       <div class="b" id="plus" title="Zoom avant (molette, touche +)">+</div>
       <div class="b" id="moins" title="Zoom arrière (molette, touche −)">−</div>
+      <div class="b" id="maison" title="Revenir au lieu choisi (touche Origine)" style="display:none">⌂</div>
     </div>
     <div class="btns hd">
       <div class="b" id="regler" title="Réglages : lieu, alertes">⚙</div>
@@ -172,6 +173,8 @@
 
   var KY = 110.57, kx;                                     // km par degré de latitude / longitude
   function centre() { kx = 111.32 * Math.cos(R.lat * Math.PI / 180); }
+  var maison = { lat: R.lat, lon: R.lon };              // lieu enregistré ; R.lat/R.lon suivent la carte quand on la déplace
+  function deplace() { return Math.abs(R.lat - maison.lat) > 1e-6 || Math.abs(R.lon - maison.lon) > 1e-6; }
   centre();
 
   var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
@@ -205,12 +208,14 @@
     }
   }
   function chargerAeroports() {
+    if (AERO.cle && AERO.lat != null && Math.hypot((R.lat - AERO.lat) * 111.32, (R.lon - AERO.lon) * kx) < 60) return;
     var cle = R.lat.toFixed(2) + ',' + R.lon.toFixed(2);
     if (AERO.cle === cle || AERO.charge === cle) return;
+    var la0 = R.lat, lo0 = R.lon;
     AERO.charge = cle;
     try {
       var m = JSON.parse(localStorage.getItem(CLE + '.aeroports') || 'null');
-      if (m && m.v === 3 && m.cle === cle && Date.now() - m.t < 30 * 86400000) { AERO.cle = cle; AERO.aero = m.aero; AERO.pistes = m.pistes; return; }
+      if (m && m.v === 3 && m.cle === cle && Date.now() - m.t < 30 * 86400000) { AERO.cle = cle; AERO.lat = la0; AERO.lon = lo0; AERO.aero = m.aero; AERO.pistes = m.pistes; return; }
     } catch (e) { }
     var kxx = 111.32 * Math.cos(R.lat * Math.PI / 180);
     function pres(la, lo) { var dx = (lo - R.lon) * kxx, dy = (la - R.lat) * 111.32; return dx * dx + dy * dy < 150 * 150; }
@@ -243,7 +248,7 @@
         }
         pistes.push([+a[0].toFixed(5), +a[1].toFixed(5), +b[0].toFixed(5), +b[1].toFixed(5), Math.round(larg)]);
       });
-      AERO.cle = cle; AERO.aero = aero; AERO.pistes = pistes; AERO.echecs = 0;
+      AERO.cle = cle; AERO.lat = la0; AERO.lon = lo0; AERO.aero = aero; AERO.pistes = pistes; AERO.echecs = 0;
       try { localStorage.setItem(CLE + '.aeroports', JSON.stringify({ v: 3, cle: cle, t: Date.now(), aero: aero, pistes: pistes })); } catch (e) { }
     }).catch(function () {                             // réseau absent : on réessaie, de plus en plus espacé
       AERO.charge = ''; AERO.echecs = (AERO.echecs || 0) + 1;
@@ -507,7 +512,8 @@
   // ------------------------------------------------------------------ liste et fiche
   function etat() {
     var e = $('etat');
-    $('lieu').textContent = R.nom ? '· ' + R.nom : '';
+    $('lieu').textContent = deplace() ? '· carte déplacée' + (R.nom ? ' (⌂ ' + R.nom + ')' : '') : R.nom ? '· ' + R.nom : '';
+    $('maison').style.display = deplace() ? '' : 'none';
     if (!maj) {
       e.textContent = erreur ? 'HORS LIGNE' : 'EN ATTENTE';
       e.style.background = erreur ? '#7f1d1d' : '#334155'; e.style.color = erreur ? '#fecaca' : '#cbd5e1';
@@ -661,6 +667,12 @@
       })
       .then(function () { liste(); minuterie = setTimeout(releve, 15000); });
   }
+  // nouveau centre : distances et directions recalculées, puis tri et filtre
+  function recalcule() {
+    tous.forEach(function (a) { var dc = distanceCap(a.lat, a.lon); a.dist = Math.round(dc[0] * 10) / 10; a.cap = Math.round(dc[1]); });
+    tous.sort(function (a, b) { return a.dist - b.dist; });
+    filtre();
+  }
   function traite(data) {
     var avions = [];
     (data.ac || data.aircraft || []).forEach(function (a) {
@@ -754,7 +766,7 @@
 
   // ------------------------------------------------------------------ réglages (fenêtre)
   function ouvrirReglages() {
-    $('rNom').value = R.nom; $('rLat').value = R.lat; $('rLon').value = R.lon; $('rAlertes').checked = R.alertes;
+    $('rNom').value = R.nom; $('rLat').value = maison.lat; $('rLon').value = maison.lon; $('rAlertes').checked = R.alertes;
     $('rNote').textContent = 'Astuce : clic droit sur un lieu dans OpenStreetMap ou Google Maps pour copier ses coordonnées.';
     $('reg').style.display = 'flex'; $('rNom').focus();
   }
@@ -799,7 +811,8 @@
   function enregistrer() {
     var la = parseFloat($('rLat').value), lo = parseFloat($('rLon').value);
     if (!isFinite(la) || !isFinite(lo) || Math.abs(la) > 90 || Math.abs(lo) > 180) { $('rNote').textContent = 'Coordonnées invalides.'; return; }
-    var bouge = la !== R.lat || lo !== R.lon;
+    var bouge = la !== maison.lat || lo !== maison.lon || deplace();
+    maison = { lat: la, lon: lo };
     R = { nom: $('rNom').value.trim(), lat: la, lon: lo, alertes: $('rAlertes').checked, regle: true };
     try { localStorage.setItem(CLE, JSON.stringify(R)); } catch (er) { }
     if (R.alertes && window.Notification && Notification.permission === 'default') Notification.requestPermission();
@@ -815,6 +828,7 @@
     if ($('reg').style.display === 'flex') { if (e.key === 'Escape') fermerReglages(); return; }
     if (e.key === '+' || e.key === '=') zoom(-1);
     else if (e.key === '-' || e.key === '−') zoom(1);
+    else if (e.key === 'Home') allerMaison();
     else if (e.key === 'Escape' && sel) { sel = null; liste(); }
   });
 
@@ -831,6 +845,33 @@
     if (!best) { bd = 16 * 16; ecranAero.forEach(function (p) { var d = (p.x - x) * (p.x - x) + (p.y - y) * (p.y - y); if (d < bd) { bd = d; best = p.id; } }); }
     if (best) choisir(best); else if (sel) { sel = null; liste(); }
   });
+  // clic droit maintenu : on fait glisser la carte ; le centre suit, les avions sont recherchés autour
+  var glisse = null;
+  cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  cv.addEventListener('mousedown', function (e) {
+    if (e.button !== 2) return;
+    e.preventDefault();
+    glisse = { x: e.clientX, y: e.clientY, lat: R.lat, lon: R.lon, k: (cv.clientWidth / 2 - 3) / portee() };
+    cv.style.cursor = 'grabbing';
+  });
+  addEventListener('mousemove', function (e) {
+    if (!glisse) return;
+    var dx = (e.clientX - glisse.x) / glisse.k, dy = (e.clientY - glisse.y) / glisse.k;   // km
+    R.lat = Math.max(-85, Math.min(85, glisse.lat + dy / KY));
+    R.lon = glisse.lon - dx / (111.32 * Math.cos(glisse.lat * Math.PI / 180));
+    centre(); recalcule(); etat();
+  });
+  addEventListener('mouseup', function (e) {
+    if (!glisse || e.button !== 2) return;
+    var bouge = glisse.lat !== R.lat || glisse.lon !== R.lon;
+    glisse = null; cv.style.cursor = '';
+    if (bouge) { releve(); liste(); }
+  });
+  function allerMaison() {
+    if (!deplace()) return;
+    R.lat = maison.lat; R.lon = maison.lon; centre(); recalcule(); releve(); liste();
+  }
+  $('maison').addEventListener('click', allerMaison);
   cv.addEventListener('wheel', function (e) { e.preventDefault(); zoom(e.deltaY > 0 ? 1 : -1); }, { passive: false });
   $('fermer').addEventListener('click', function () { sel = null; liste(); });
   $('plus').addEventListener('click', function () { zoom(-1); });

@@ -24,6 +24,8 @@ Fermer la fenêtre « Radar avions » arrête le radar.
 - **Sombre / Gris / Satellite / Relief / Plan / Sans carte** : fond de carte, un clic pour passer
   au suivant (le choix est gardé).
 - **En vol / Tous / < 3 000 m / > 3 000 m** : quels avions afficher ; **max 32** : combien au plus.
+- **Clic droit maintenu** sur la carte : on la fait glisser, les avions sont recherchés autour du
+  nouveau centre. Le bouton **⌂** (ou la touche `Origine`) revient au lieu des réglages, qui ne change pas.
 - Clic sur un avion (carte ou liste) : sa fiche (trajet, compagnie, altitude, vitesse…), **la photo
   de cet avion précis** quand planespotters.net en a une (clic : la page de la photo), et un lien
   vers globe.adsb.lol. Le **type** (A320, B38M…) mène à sa fiche technique sur
