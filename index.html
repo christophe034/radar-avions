@@ -330,6 +330,33 @@
     // lieu
     ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.arc(c, c, 4.5, 0, 7); ctx.fill();
 
+    // étiquettes : aucune ne doit en couvrir une autre. L'avion choisi d'abord, puis les plus proches ;
+    // chaque nom essaie 4 places autour de l'avion, et s'il n'y a pas de place il n'est pas écrit.
+    var boites = [];
+    function libre(q) {
+      for (var i = 0; i < boites.length; i++) {
+        var o = boites[i];
+        if (q.x < o.x + o.w && o.x < q.x + q.w && q.y < o.y + o.h && o.y < q.y + q.h) return false;
+      }
+      return true;
+    }
+    anneaux().forEach(function (r) { boites.push({ x: c + 3, y: c - r * k + 2, w: 40, h: 12 }); });
+    var places = vus.map(function (a) { var p = estime(a); return { a: a, x: X(p), y: Y(p) }; });
+    places.forEach(function (s) { boites.push({ x: s.x - 9, y: s.y - 10, w: 18, h: 20 }); });
+    places.sort(function (u, v) { return (v.a.id === sel) - (u.a.id === sel) || (u.a.dist || 0) - (v.a.dist || 0); });
+    var etiq = {};
+    places.forEach(function (s) {
+      var a = s.a, t = nom(a);
+      if (!a.sol && a.alt != null) t += '  ' + (a.alt >= 1000 ? (a.alt / 1000).toFixed(1) + ' km' : a.alt + ' m');
+      ctx.font = (a.id === sel ? 'bold ' : '') + '11px Roboto,"Segoe UI",sans-serif';
+      var tw = ctx.measureText(t).width;
+      var essais = [[s.x + 11, s.y - 6], [s.x + 11, s.y + 16], [s.x - 11 - tw, s.y - 6], [s.x - 11 - tw, s.y + 16]];
+      for (var i = 0; i < essais.length; i++) {
+        var q = { x: essais[i][0] - 2, y: essais[i][1] - 11, w: tw + 4, h: 15 };
+        if (libre(q) || (a.id === sel && i === essais.length - 1)) { etiq[a.id] = { t: t, x: essais[i][0], y: essais[i][1] }; boites.push(q); break; }
+      }
+    });
+
     // avions
     ecran = [];
     vus.forEach(function (a) {
@@ -357,11 +384,12 @@
         ctx.strokeStyle = a.rare ? '#f472b6' : a.militaire ? '#a3e635' : 'rgba(0,0,0,.6)'; ctx.lineWidth = a.rare || a.militaire ? 1.5 : 1; ctx.stroke();
       }
       ctx.restore();
-      var label = nom(a);
-      if (!a.sol && a.alt != null) label += '  ' + (a.alt >= 1000 ? (a.alt / 1000).toFixed(1) + ' km' : a.alt + ' m');
-      ctx.font = (a.id === sel ? 'bold ' : '') + '11px Roboto,"Segoe UI",sans-serif';
-      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,12,20,.85)'; ctx.strokeText(label, x + 11, y - 6);   // lisible sur la carte
-      ctx.fillStyle = 'rgba(241,245,249,.97)'; ctx.fillText(label, x + 11, y - 6);
+      var e = etiq[a.id];
+      if (e) {
+        ctx.font = (a.id === sel ? 'bold ' : '') + '11px Roboto,"Segoe UI",sans-serif';
+        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,12,20,.85)'; ctx.strokeText(e.t, e.x, e.y);   // lisible sur la carte
+        ctx.fillStyle = 'rgba(241,245,249,.97)'; ctx.fillText(e.t, e.x, e.y);
+      }
       ecran.push({ id: a.id, x: x, y: y });
     });
     ctx.restore();
