@@ -46,7 +46,7 @@
   .r .a{text-align:right;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
   .r .d{text-align:right;font-size:12px;color:#8b97a6;font-variant-numeric:tabular-nums;white-space:nowrap}
   .tag{display:inline-block;font:700 10px inherit;font-family:inherit;padding:1px 5px;border-radius:6px;margin-left:5px;vertical-align:2px}
-  .tag.u{background:#dc2626;color:#fff}.tag.m{background:#65a30d;color:#fff}.tag.h{background:#7c3aed;color:#fff}.tag.x{background:#db2777;color:#fff}
+  .tag.u{background:#dc2626;color:#fff}.tag.m{background:#65a30d;color:#fff}.tag.h{background:#7c3aed;color:#fff}.tag.lst{background:#db2777;color:#fff}
   #fiche{display:none;flex:1;flex-direction:column;background:rgba(255,255,255,.05);border-radius:14px;padding:14px 16px;border-left:5px solid var(--c);position:relative;overflow:hidden}
   #fiche .x{position:absolute;right:10px;top:10px}
   #fiche h2{margin:0;font-size:28px;line-height:1.1}
@@ -382,7 +382,7 @@
     return (a.urgence ? '<span class="tag u">URGENCE</span>' : '') +
       (a.militaire ? '<span class="tag m">MIL</span>' : '') +
       (a.helico ? '<span class="tag h">HÉLICO</span>' : '') +
-      (a.liste || a.rare ? '<span class="tag x">' + (a.liste ? '★' : 'RARE') + '</span>' : '');
+      (a.liste || a.rare ? '<span class="tag lst">' + (a.liste ? '★' : 'RARE') + '</span>' : '');
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function rose(d) { return ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'][Math.round(d / 45) % 8]; }
