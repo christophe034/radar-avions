@@ -932,7 +932,14 @@
       }
     });
   }
-  $('alerte').addEventListener('click', function () { this.style.display = 'none'; if (this.dataset.id) { sel = null; choisir(this.dataset.id); } });
+  // clic sur l'alerte : la carte se centre sur l'avion, ouvre sa fiche et le suit
+  $('alerte').addEventListener('click', function () {
+    this.style.display = 'none';
+    var id = this.dataset.id, a = tous.filter(function (x) { return x.id === id; })[0];
+    if (!a) return;
+    suivi = sel = id; nomVue = nom(a) + ' suivi';
+    R.lat = a.lat; R.lon = a.lon; centre(); recalcule(); releve(); liste();
+  });
 
   // ------------------------------------------------------------------ réglages (fenêtre)
   function ouvrirReglages() {
