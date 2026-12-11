@@ -68,8 +68,8 @@ Sources, toutes gratuites et sans clé :
 - logos des compagnies : `pics.avs.io` (images d'Aviasales), par code de compagnie ;
 - photo d'un avion : [planespotters.net](https://www.planespotters.net), par son code hex, seulement
   quand vous ouvrez sa fiche ;
-- fond **Contours** : côtes, lacs et frontières de [Natural Earth](https://www.naturalearthdata.com)
-  (domaine public, 1/10 M, ≈ 17 Mo lus seulement quand ce fond est choisi) ;
+- fond **Contours** : mer, lacs, étangs et frontières, tirés des tuiles vectorielles
+  [OpenFreeMap](https://openfreemap.org) (données OpenStreetMap), décodées dans la page ;
 - aéroports et pistes : [OurAirports](https://ourairports.com/data/) (domaine public), deux fichiers
   (≈ 17 Mo) lus une fois par lieu ; ce qui est à moins de 150 km est gardé 30 jours dans le navigateur ;
 - fonds de carte : tuiles [OpenStreetMap](https://www.openstreetmap.org/copyright) (Sombre, assombri
