@@ -147,8 +147,8 @@
   }
   var R = lireReglages();
 
-  var PORTEES = [10, 25, 55, 100, 200], iPortee = 2;      // km au bord du radar
-  var MAXS = [8, 16, 32, 64], iMax = 2;
+  var PORTEES = [3, 5, 10, 25, 55, 100, 200, 300, 450], iPortee = 4;   // km au bord du radar (450 : limite des sources)
+  var MAXS = [8, 16, 32, 64, 128], iMax = 2;
   var FILTRES = [
     { n: 'Tous', f: function () { return true; } },
     { n: 'En vol', f: function (a) { return !a.sol; } },
@@ -157,11 +157,12 @@
   ], iFiltre = 1;
   try {                                                   // derniers choix de l'utilisateur
     var m = JSON.parse(localStorage.getItem(CLE + '.vue') || '{}');
-    if (m.p >= 0 && m.p < PORTEES.length) iPortee = m.p;
+    var pk = m.pk || [10, 25, 55, 100, 200][m.p];        // portée en km (avant : rang dans l'ancienne liste)
+    if (PORTEES.indexOf(pk) >= 0) iPortee = PORTEES.indexOf(pk);
     if (m.m >= 0 && m.m < MAXS.length) iMax = m.m;
     if (m.f >= 0 && m.f < FILTRES.length) iFiltre = m.f;
   } catch (e) { }
-  function memoVue() { try { localStorage.setItem(CLE + '.vue', JSON.stringify({ p: iPortee, m: iMax, f: iFiltre, fond: FONDS[iFond].id })); } catch (e) { } }
+  function memoVue() { try { localStorage.setItem(CLE + '.vue', JSON.stringify({ pk: PORTEES[iPortee], m: iMax, f: iFiltre, fond: FONDS[iFond].id })); } catch (e) { } }
 
   var ALERTES = { bas_km: 5, bas_m: 1500, helico_km: 8, rare_km: 60, repos_h: 2 };
   var TYPES_RARES = {
@@ -215,19 +216,20 @@
     AERO.charge = cle;
     try {
       var m = JSON.parse(localStorage.getItem(CLE + '.aeroports') || 'null');
-      if (m && m.v === 3 && m.cle === cle && Date.now() - m.t < 30 * 86400000) { AERO.cle = cle; AERO.lat = la0; AERO.lon = lo0; AERO.aero = m.aero; AERO.pistes = m.pistes; return; }
+      if (m && m.v === 4 && m.cle === cle && Date.now() - m.t < 30 * 86400000) { AERO.cle = cle; AERO.lat = la0; AERO.lon = lo0; AERO.aero = m.aero; AERO.pistes = m.pistes; return; }
     } catch (e) { }
     var kxx = 111.32 * Math.cos(R.lat * Math.PI / 180);
-    function pres(la, lo) { var dx = (lo - R.lon) * kxx, dy = (la - R.lat) * 111.32; return dx * dx + dy * dy < 150 * 150; }
+    function pres(la, lo, r) { var dx = (lo - R.lon) * kxx, dy = (la - R.lat) * 111.32; return dx * dx + dy * dy < r * r; }
     function txt(u) { return fetch(OA + u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }); }
     Promise.all([txt('airports.csv'), txt('runways.csv')]).then(function (f) {
       var aero = [], pistes = [], garde = {}, centre = {};
       lignesCsv(f[0], function (c) {                   // id ident type name lat lon … sched icao iata gps
         var type = c[2], la = +c[4], lo = +c[5];
-        if (!/^(large|medium|small)_airport$/.test(type) || !pres(la, lo)) return;
+        if (!/^(large|medium|small)_airport$/.test(type) || !pres(la, lo, 470)) return;
         var iata = c[13], code = iata || c[12] || c[14];
         if (!code || !/^[A-Z0-9]{3,4}$/.test(code)) return;
         var grand = iata && type !== 'small_airport' ? 1 : 0;
+        if (!grand && !pres(la, lo, 150)) return;
         var nom = c[3].replace(/\s*(international\s+)?(airport|aerodrome|airfield|air base)\s*$/i, '')
                       .replace(/^(a[ée]roport|a[ée]rodrome|base a[ée]rienne)( international)?( de la| de l'| de| d'| du| des)?\s*/i, '');
         aero.push([la, lo, code, nom, grand, { nom: c[3], type: type, alt: c[6] ? Math.round(c[6] * 0.3048) : null,
@@ -249,7 +251,7 @@
         pistes.push([+a[0].toFixed(5), +a[1].toFixed(5), +b[0].toFixed(5), +b[1].toFixed(5), Math.round(larg)]);
       });
       AERO.cle = cle; AERO.lat = la0; AERO.lon = lo0; AERO.aero = aero; AERO.pistes = pistes; AERO.echecs = 0;
-      try { localStorage.setItem(CLE + '.aeroports', JSON.stringify({ v: 3, cle: cle, t: Date.now(), aero: aero, pistes: pistes })); } catch (e) { }
+      try { localStorage.setItem(CLE + '.aeroports', JSON.stringify({ v: 4, cle: cle, t: Date.now(), aero: aero, pistes: pistes })); } catch (e) { }
     }).catch(function () {                             // réseau absent : on réessaie, de plus en plus espacé
       AERO.charge = ''; AERO.echecs = (AERO.echecs || 0) + 1;
       setTimeout(chargerAeroports, Math.min(600000, 30000 * AERO.echecs));
@@ -506,7 +508,7 @@
   }
   function anneaux() {
     var p = portee();
-    return p <= 10 ? [2, 5, 10] : p <= 25 ? [5, 10, 25] : p <= 55 ? [10, 25, 50] : p <= 100 ? [25, 50, 100] : [50, 100, 200];
+    return p <= 3 ? [1, 2, 3] : p <= 5 ? [1, 2, 5] : p <= 10 ? [2, 5, 10] : p <= 25 ? [5, 10, 25] : p <= 55 ? [10, 25, 50] : p <= 100 ? [25, 50, 100] : p <= 200 ? [50, 100, 200] : p <= 300 ? [100, 200, 300] : [100, 200, 400];
   }
 
   // ------------------------------------------------------------------ liste et fiche
@@ -572,10 +574,18 @@
     };
     if (photos[hex]) { montre(); return; }
     photos[hex] = { attente: 1 };
-    fetch('https://api.planespotters.net/pub/photos/hex/' + hex)
-      .then(function (r) { return r.ok ? r.json() : null; })
+    // la photo doit être celle de cette immatriculation (le lien planespotters la contient) : un code
+    // transpondeur peut être rattaché à un autre appareil chez eux ; sinon on cherche par immatriculation
+    var immat = (a.immat || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+    function bonne(ph) { return ph && (!immat || ((ph.link || '').split('/photo/')[1] || '').replace(/^\d+\//, '').indexOf(immat + '-') === 0); }
+    function api(u) { return fetch('https://api.planespotters.net/pub/photos/' + u).then(function (r) { return r.ok ? r.json() : null; }); }
+    api('hex/' + hex)
       .then(function (j) {
-        var ph = j && j.photos && j.photos[0];
+        var ph = (j && j.photos || []).filter(bonne)[0];
+        if (ph || !immat) return ph;
+        return api('reg/' + encodeURIComponent(a.immat)).then(function (k) { return (k && k.photos || []).filter(bonne)[0]; });
+      })
+      .then(function (ph) {
         photos[hex] = ph ? { src: (ph.thumbnail_large || ph.thumbnail || {}).src, lien: ph.link, auteur: ph.photographer } : {};
         montre();
       })
