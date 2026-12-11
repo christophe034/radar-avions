@@ -30,6 +30,7 @@
   .r:hover{background:rgba(255,255,255,.09)}
   .r .v{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .r .t{font-size:12px;color:#8b97a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .r .t small{font-size:10px;color:#64748b}
   .r .a{text-align:right;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
   .r .d{text-align:right;font-size:12px;color:#8b97a6;font-variant-numeric:tabular-nums;white-space:nowrap}
   .tag{display:inline-block;font:700 10px inherit;font-family:inherit;padding:1px 5px;border-radius:6px;margin-left:5px;vertical-align:2px}
@@ -431,10 +432,18 @@
     if (!vus.length) { L.innerHTML = '<div id="empty">Ciel vide pour ces réglages.</div>'; return; }
     var rows = Math.max(1, Math.floor(L.clientHeight / 52));
     L.innerHTML = '';
+    var large = L.clientWidth >= 520;          // assez de place : villes en entier et compagnie
     vus.slice(0, rows).forEach(function (a) {
       var d = document.createElement('div'); d.className = 'r'; d.style.setProperty('--c', couleur(a));
-      var t = a.trajet && (a.trajet.deCode || a.trajet.de) ? (a.trajet.deCode || a.trajet.de) + ' → ' + (a.trajet.versCode || a.trajet.vers) : a.type;
-      d.innerHTML = '<div><div class="v">' + esc(nom(a)) + badges(a) + '</div><div class="t">' + esc([t, a.trajet ? a.type : a.immat].filter(Boolean).join(' · ')) + '</div></div>' +
+      var tj = a.trajet, t;
+      if (tj && (tj.deCode || tj.de) && large) {
+        var bout = function (ville, code) { return esc(ville || code || '?') + (ville && code ? ' <small>' + esc(code) + '</small>' : ''); };
+        t = bout(tj.de, tj.deCode) + ' → ' + bout(tj.vers, tj.versCode) + esc([tj.cie, a.type].filter(Boolean).map(function (x) { return ' · ' + x; }).join(''));
+      } else {
+        var court = tj && (tj.deCode || tj.de) ? (tj.deCode || tj.de) + ' → ' + (tj.versCode || tj.vers) : a.type;
+        t = esc([court, tj ? a.type : a.immat].filter(Boolean).join(' · '));
+      }
+      d.innerHTML = '<div><div class="v">' + esc(nom(a)) + badges(a) + '</div><div class="t">' + t + '</div></div>' +
         '<div><div class="a">' + esc(fmtAlt(a) + fleche(a.vz)) + '</div><div class="d">' + a.dist + ' km · ' + (a.vit == null ? '—' : a.vit + ' km/h') + '</div></div>';
       d.addEventListener('click', function () { choisir(a.id); });
       L.appendChild(d);
