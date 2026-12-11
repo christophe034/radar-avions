@@ -188,44 +188,59 @@
     return '#38bdf8';
   }
   // ------------------------------------------------------------------ aéroports et pistes
-  // Une fois par lieu (gardé 30 jours dans le navigateur) : aérodromes à moins de 150 km et leurs
-  // pistes, depuis OpenStreetMap (API Overpass).
+  // Base libre OurAirports (domaine public), relue une fois par lieu ; ce qui est à moins de 150 km
+  // est gardé 30 jours dans le navigateur.
   var AERO = { cle: '', aero: [], pistes: [] };
+  var OA = 'https://davidmegginson.github.io/ourairports-data/';
+  function lignesCsv(txt, f) {                       // CSV avec champs entre guillemets
+    var re = /("([^"]|"")*"|[^,\r\n]*)(,|\r?\n|$)/g, ligne = [], m;
+    while ((m = re.exec(txt)) && m[0] !== '') {
+      var v = m[1]; if (v[0] === '"') v = v.slice(1, -1).replace(/""/g, '"');
+      ligne.push(v);
+      if (m[3] !== ',') { f(ligne); ligne = []; }
+    }
+  }
   function chargerAeroports() {
     var cle = R.lat.toFixed(2) + ',' + R.lon.toFixed(2);
     if (AERO.cle === cle || AERO.charge === cle) return;
     AERO.charge = cle;
     try {
       var m = JSON.parse(localStorage.getItem(CLE + '.aeroports') || 'null');
-      if (m && m.cle === cle && Date.now() - m.t < 30 * 86400000) { AERO.cle = cle; AERO.aero = m.aero; AERO.pistes = m.pistes; return; }
+      if (m && m.v === 2 && m.cle === cle && Date.now() - m.t < 30 * 86400000) { AERO.cle = cle; AERO.aero = m.aero; AERO.pistes = m.pistes; return; }
     } catch (e) { }
-    var q = '[out:json][timeout:60];nwr["aeroway"="aerodrome"](around:150000,' + R.lat + ',' + R.lon + ');out center tags;' +
-            'way["aeroway"="runway"](around:150000,' + R.lat + ',' + R.lon + ');out geom;';
-    var serveurs = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
-    (function essai(i) {
-      if (i >= serveurs.length) { AERO.charge = ''; setTimeout(chargerAeroports, 600000); return; }   // nouvel essai dans 10 min
-      fetch(serveurs[i], { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })
-        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-        .then(function (j) {
-          var aero = [], pistes = [];
-          (j.elements || []).forEach(function (e) {
-            var tg = e.tags || {};
-            if (tg.aeroway === 'aerodrome') {
-              var la = e.lat != null ? e.lat : e.center && e.center.lat, lo = e.lon != null ? e.lon : e.center && e.center.lon;
-              var code = tg.iata || tg.icao || '';
-              if (la == null || !code || tg.military === 'airfield' && !tg.iata) return;
-              var nomA = (tg['name:fr'] || tg.name || '').replace(/^(a[ée]roport|a[ée]rodrome|airport|aerodrome|base a[ée]rienne)( international)?( de la| de l'| de| d'| du| des)?\s*/i, '');
-              aero.push([+la.toFixed(5), +lo.toFixed(5), code, nomA, tg.iata ? 1 : 0]);
-            } else if (tg.aeroway === 'runway' && e.geometry && e.geometry.length > 1) {
-              var g = e.geometry, a = g[0], b = g[g.length - 1];
-              pistes.push([+a.lat.toFixed(5), +a.lon.toFixed(5), +b.lat.toFixed(5), +b.lon.toFixed(5), parseFloat(tg.width) || 30]);
-            }
-          });
-          AERO.cle = cle; AERO.aero = aero; AERO.pistes = pistes;
-          try { localStorage.setItem(CLE + '.aeroports', JSON.stringify({ cle: cle, t: Date.now(), aero: aero, pistes: pistes })); } catch (e) { }
-        })
-        .catch(function () { essai(i + 1); });
-    })(0);
+    var kxx = 111.32 * Math.cos(R.lat * Math.PI / 180);
+    function pres(la, lo) { var dx = (lo - R.lon) * kxx, dy = (la - R.lat) * 111.32; return dx * dx + dy * dy < 150 * 150; }
+    function txt(u) { return fetch(OA + u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }); }
+    Promise.all([txt('airports.csv'), txt('runways.csv')]).then(function (f) {
+      var aero = [], pistes = [], garde = {}, centre = {};
+      lignesCsv(f[0], function (c) {                   // id ident type name lat lon … sched icao iata gps
+        var type = c[2], la = +c[4], lo = +c[5];
+        if (!/^(large|medium|small)_airport$/.test(type) || !pres(la, lo)) return;
+        var iata = c[13], code = iata || c[12] || c[14];
+        if (!code || !/^[A-Z0-9]{3,4}$/.test(code)) return;
+        var grand = iata && type !== 'small_airport' ? 1 : 0;
+        var nom = c[3].replace(/\s*(international\s+)?(airport|aerodrome|airfield|air base)\s*$/i, '')
+                      .replace(/^(a[ée]roport|a[ée]rodrome|base a[ée]rienne)( international)?( de la| de l'| de| d'| du| des)?\s*/i, '');
+        aero.push([la, lo, code, nom, grand]); garde[c[0]] = 1; centre[c[0]] = [la, lo];
+      });
+      lignesCsv(f[1], function (c) {                   // id airport_ref … length width … closed le_ident le_lat le_lon le_elev le_cap … he_lat he_lon
+        if (!garde[c[1]] || c[7] === '1') return;
+        var a = [+c[9], +c[10]], b = [+c[15], +c[16]], larg = (+c[4] || 100) * 0.3048;
+        if (!c[9] || !c[15]) {                         // extrémités inconnues : centre de l'aérodrome, cap et longueur
+          var cap = parseFloat(c[12]) || parseFloat(c[8]) * 10, L = (+c[3] || 0) * 0.3048 / 2000;
+          if (!isFinite(cap) || !L) return;
+          var o = centre[c[1]], k2 = 111.32 * Math.cos(o[0] * Math.PI / 180), r = cap * Math.PI / 180;
+          a = [o[0] - Math.cos(r) * L / 111.32, o[1] - Math.sin(r) * L / k2];
+          b = [o[0] + Math.cos(r) * L / 111.32, o[1] + Math.sin(r) * L / k2];
+        }
+        pistes.push([+a[0].toFixed(5), +a[1].toFixed(5), +b[0].toFixed(5), +b[1].toFixed(5), Math.round(larg)]);
+      });
+      AERO.cle = cle; AERO.aero = aero; AERO.pistes = pistes; AERO.echecs = 0;
+      try { localStorage.setItem(CLE + '.aeroports', JSON.stringify({ v: 2, cle: cle, t: Date.now(), aero: aero, pistes: pistes })); } catch (e) { }
+    }).catch(function () {                             // réseau absent : on réessaie, de plus en plus espacé
+      AERO.charge = ''; AERO.echecs = (AERO.echecs || 0) + 1;
+      setTimeout(chargerAeroports, Math.min(600000, 30000 * AERO.echecs));
+    });
   }
 
   function km(lat, lon) { return [(lon - R.lon) * kx, (lat - R.lat) * KY]; }

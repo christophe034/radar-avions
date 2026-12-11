@@ -64,8 +64,8 @@ Sources, toutes gratuites et sans clé :
 - logos des compagnies : `pics.avs.io` (images d'Aviasales), par code de compagnie ;
 - photo d'un avion : [planespotters.net](https://www.planespotters.net), par son code hex, seulement
   quand vous ouvrez sa fiche ;
-- aéroports et pistes à moins de 150 km : OpenStreetMap via l'API
-  [Overpass](https://overpass-api.de), une fois par lieu (gardés 30 jours dans le navigateur) ;
+- aéroports et pistes : [OurAirports](https://ourairports.com/data/) (domaine public), deux fichiers
+  (≈ 17 Mo) lus une fois par lieu ; ce qui est à moins de 150 km est gardé 30 jours dans le navigateur ;
 - fonds de carte : tuiles [OpenStreetMap](https://www.openstreetmap.org/copyright) (Sombre, assombri
   dans la page, et Plan), Esri (Gris, Satellite), [OpenTopoMap](https://opentopomap.org) (Relief).
   Usage personnel et modéré uniquement, crédits affichés sous le radar.
@@ -83,4 +83,4 @@ Il existe aussi en version page PhoneBox (écran de bureau sur un vieux téléph
 
 ## Licence
 
-MIT (voir `LICENSE`). Données : avions © adsb.lol / adsb.fi (ODbL), trajets adsbdb.com, liste plane-alert-db © SDR-Enthusiasts (ODbL), photos © leurs auteurs via planespotters.net, logos pics.avs.io, cartes © contributeurs OpenStreetMap, Esri, OpenTopoMap.
+MIT (voir `LICENSE`). Données : avions © adsb.lol / adsb.fi (ODbL), trajets adsbdb.com, liste plane-alert-db © SDR-Enthusiasts (ODbL), photos © leurs auteurs via planespotters.net, logos pics.avs.io, aéroports OurAirports, cartes © contributeurs OpenStreetMap, Esri, OpenTopoMap.
