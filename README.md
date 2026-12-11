@@ -23,11 +23,19 @@ Fermer la fenêtre « Radar avions » arrête le radar.
 Une petite appli (APK, 70 Ko) affiche la même page, avec le relais intégré : pas de PC nécessaire,
 elle marche en 4G comme en Wi-Fi.
 
-1. Sur le téléphone, télécharger
-   [`radar-avions.apk`](https://github.com/christophe034/radar-avions/raw/master/android/radar-avions.apk).
-2. L'ouvrir ; Android demande d'autoriser l'installation depuis le navigateur (« sources inconnues ») :
-   accepter pour cette fois. L'appli n'est pas sur le Play Store.
-3. Lancer **Radar avions** et choisir le lieu comme sur PC.
+L'appli n'est pas sur le Play Store ; deux façons de l'installer :
+
+- **Avec mises à jour automatiques (conseillé)** : installer [Obtainium](https://github.com/ImranR98/Obtainium)
+  (son APK est dans ses *Releases*), puis **Ajouter une appli** → URL
+  `https://github.com/christophe034/radar-avions` → **Ajouter** → **Installer**. Obtainium surveille les
+  [releases](https://github.com/christophe034/radar-avions/releases) de ce dépôt et propose chaque
+  nouvelle version.
+- **À la main** : sur le téléphone, télécharger
+  [`radar-avions.apk`](https://github.com/christophe034/radar-avions/releases/latest) (dernière release),
+  l'ouvrir et autoriser l'installation depuis le navigateur (« sources inconnues ») pour cette fois.
+
+Puis lancer **Radar avions** et choisir le lieu comme sur PC. Une version déjà installée à la main se
+met à jour par Obtainium sans désinstaller (même signature).
 
 Au doigt : **un doigt** fait glisser la carte, **deux doigts** pincent pour la portée, un appui choisit
 un avion ou un aéroport ; **◎** centre la carte sur ta position (à sa place, ⌂ ramène ensuite au lieu choisi) ; en haut, trois pastilles changent le fond, le filtre et le nombre d'avions
@@ -38,6 +46,18 @@ Xperia E5, ne font pas tourner la page).
 L'APK se fabrique sur Windows avec `android\fabriquer-apk.ps1`, à partir du SDK Android (build-tools
 et `android.jar`) et d'un JDK, sans Gradle. Le code de l'appli est dans `android/src` : une page
 (WebView) et `Relais.java`, l'équivalent de `radar.ps1`.
+
+**Publier une version** (pour Obtainium) :
+
+1. `powershell -ExecutionPolicy Bypass -File android\fabriquer-apk.ps1` : fabrique et signe l'APK et
+   écrit son numéro dans `android/version.txt` (par exemple `2026.12.11.2100`).
+2. Commiter `android/radar-avions.apk` et `android/version.txt`.
+3. `git tag v2026.12.11.2100` (le même numéro, précédé de `v`), puis `git push` et
+   `git push origin v2026.12.11.2100`.
+
+L'action GitHub `.github/workflows/release.yml` crée alors la release avec l'APK ; elle refuse une
+étiquette qui ne correspond pas à `version.txt`. La clé de signature (`android/cle-signature.jks` et
+`cle-signature.txt`, hors dépôt) doit rester la même d'une version à l'autre.
 
 ## Utilisation
 

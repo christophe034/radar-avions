@@ -1,0 +1,33 @@
+# Une étiquette v… poussée crée la release GitHub avec l'APK du dépôt (android/radar-avions.apk),
+# que l'appli Obtainium propose ensuite en mise à jour sur le téléphone.
+# L'APK est fabriquée sur le PC (android/fabriquer-apk.ps1), signée avec la clé locale, puis commitée.
+name: Release APK
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Vérifier que l'APK correspond à l'étiquette
+        run: |
+          version="$(tr -d '\r\n' < android/version.txt)"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::étiquette $GITHUB_REF_NAME mais android/version.txt = $version : refabriquer l'APK puis réétiqueter"
+            exit 1
+          fi
+          cp android/radar-avions.apk "radar-avions-$version.apk"
+
+      - name: Créer la release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Radar avions ${{ github.ref_name }}
+          files: radar-avions-*.apk
+          generate_release_notes: true

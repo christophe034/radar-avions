@@ -79,4 +79,7 @@ Lancer (Join-Path $bt 'apksigner.bat') @('sign', '--ks', $cle, '--ks-pass', "pas
 Lancer (Join-Path $bt 'apksigner.bat') @('verify', $apk)
 Remove-Item (Join-Path $ici 'radar-avions.apk.idsig') -ErrorAction SilentlyContinue
 Remove-Item $tmp -Recurse -Force
+# numéro de version, repris par l'étiquette de la release GitHub (v + ce numéro) pour Obtainium
+[IO.File]::WriteAllText((Join-Path $ici 'version.txt'), $nomVersion)
 Write-Host "APK prête : $apk ($([int]((Get-Item $apk).Length / 1024)) Ko, version $nomVersion)"
+Write-Host "Pour la publier : commit, puis  git tag v$nomVersion  et pousser l'étiquette (voir README)."
