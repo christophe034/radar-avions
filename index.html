@@ -101,6 +101,37 @@
   #reg .actions .b{height:36px}
   #reg .b.p{background:#0369a1;border-color:#0ea5e9}
   #reg .note{font-size:12px;color:#8b97a6;margin-top:6px;min-height:16px}
+  #reg select{width:100%;box-sizing:border-box;background:#0b0e13;border:1px solid #334155;border-radius:8px;color:#eef2f6;padding:7px 8px;font:15px inherit;font-family:inherit}
+  /* thème clair (réglages) */
+  body.clair{background:#f1f5f9;color:#0f172a}
+  body.clair .b{background:rgba(255,255,255,.92);border-color:rgba(71,85,105,.35);color:#1e293b}
+  body.clair .b:active{background:rgba(14,165,233,.25)}
+  body.clair #reg .b.p{background:#0284c7;border-color:#0369a1;color:#fff}
+  body.clair #bulle{background:rgba(255,255,255,.97);color:#0f172a}
+  body.clair #q{background:#fff;color:#0f172a;border-color:rgba(71,85,105,.35)}
+  body.clair #sugg{background:#fff;border-color:#cbd5e1}
+  body.clair #sugg div.on,body.clair #sugg div:hover{background:rgba(14,165,233,.15)}
+  body.clair #head b{color:#0284c7}
+  body.clair #lieu{color:#334155}
+  body.clair #sub,body.clair #sugg small,body.clair .r .t,body.clair .r .d,body.clair #empty,body.clair #fiche .cie,
+  body.clair #fiche .g div,body.clair #fiche .traj small,body.clair #fiche .pistes,body.clair #fiche .photo small,body.clair #fiche .photo a{color:#64748b}
+  body.clair .r .t small{color:#94a3b8}
+  body.clair .r{background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.08)}
+  body.clair .r:hover{background:#e2e8f0}
+  body.clair #fiche{background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.1)}
+  body.clair #fiche .g b,body.clair #fiche .pistes b,body.clair #fiche .g a{color:#0f172a}
+  body.clair #fiche .traj .apt{border-color:#94a3b8}
+  body.clair #fiche .g a.wiki{color:#64748b;border-color:#cbd5e1}
+  body.clair #fiche a{color:#0284c7}
+  body.clair #credits{color:rgba(71,85,105,.85)}
+  body.clair #aide,body.clair #reg{background:rgba(15,23,42,.35)}
+  body.clair #aide>div,body.clair #reg form{background:#fff;border-color:#cbd5e1;color:#334155}
+  body.clair #aide h3,body.clair #reg h3{color:#0f172a}
+  body.clair #aide h4,body.clair #aide a{color:#0284c7}
+  body.clair #aide kbd{border-color:#94a3b8;color:#0f172a}
+  body.clair #reg label{color:#64748b}
+  body.clair #reg .coche{color:#334155}
+  body.clair #reg input[type=text],body.clair #reg input[type=number],body.clair #reg select{background:#f8fafc;border-color:#cbd5e1;color:#0f172a}
   /* téléphone couché (écran large mais bas) : boutons en colonnes de part et d'autre du radar */
   @media (min-aspect-ratio: 1/1) and (max-height: 560px){
     #w{gap:10px;padding:6px 10px}
@@ -155,7 +186,7 @@
       <div class="b" id="maison" title="Revenir au lieu choisi (touche Origine)" style="display:none">⌂</div>
     </div>
     <div class="btns hd">
-      <div class="b" id="regler" title="Réglages : lieu, alertes">⚙</div>
+      <div class="b" id="regler" title="Réglages : lieu, alertes, langue, thème">⚙</div>
       <div class="b" id="aideB" title="Aide (touche ?)">?</div>
     </div>
     <div class="btns bd">
@@ -168,7 +199,7 @@
   <div id="side">
     <div id="recherche"><input id="q" type="search" autocomplete="off" spellcheck="false"
       placeholder="Rechercher : aéroport (MPL, Orly…), vol (AFR7503), immatriculation (F-HZUS), lieu…  ( / )"><div id="sugg"></div></div>
-    <div id="head"><b>AVIONS</b><span id="lieu"></span><span id="etat"></span><span id="sub"></span></div>
+    <div id="head"><b data-t>AVIONS</b><span id="lieu"></span><span id="etat"></span><span id="sub"></span></div>
     <div id="list"></div>
     <div id="fiche"><div class="b x" id="fermer">✕</div><div id="fc" style="display:flex;flex-direction:column;flex:1"></div></div>
   </div>
@@ -219,6 +250,7 @@
       <ul>
         <li>Lieu : ville ou adresse, <b>Ma position</b>, ou latitude / longitude</li>
         <li><b>Alertes</b> : avion bas tout près, hélicoptère, appareil rare, militaire ou ★, urgence ; bandeau en haut du radar (clic : centrer et suivre), notification si l'onglet est caché</li>
+        <li><b>Langue</b> (Français / English) et <b>thème</b> (sombre / clair)</li>
         <li>Lien direct : <code>?lat=43.6&amp;lon=3.88&amp;nom=Montpellier</code></li>
       </ul>
       <h4>Sources</h4>
@@ -229,21 +261,80 @@
   </div>
 </div></div>
 
+<template id="aideEN">
+  <div class="b x" id="aideFermer" style="float:right">✕</div>
+  <h3>Plane radar — help</h3>
+  <div>Aircraft around your place, live (updated every 15 s). Everything works with the mouse, the keyboard or a finger.</div>
+  <div class="col">
+    <div>
+      <h4>Map</h4>
+      <ul>
+        <li><b>+ / −</b>, wheel, <kbd>+</kbd> <kbd>-</kbd>: range from 3 to 450 km</li>
+        <li><b>Right-click and drag</b>: move the map; on a phone, <b>one finger</b> drags, <b>two fingers</b> pinch for the range</li>
+        <li><b>⌂</b> or <kbd>Home</kbd>: back to the place set in the settings</li>
+        <li><b>Click an aircraft</b> (map or list): its card, photo, route; the type opens its technical page; departure and arrival are clickable</li>
+        <li><b>Click an airport</b> (amber circle): codes, runways, links</li>
+        <li><kbd>Esc</kbd> or ✕: close the card</li>
+      </ul>
+      <h4>Search <kbd>/</kbd></h4>
+      <ul>
+        <li>Airport (MPL, EGLL, Heathrow…), flight in the air (AFR7503), registration (F-HZUS) or place</li>
+        <li>The map centres on it; a flight is <b>followed</b> until you close its card, move the map or press ⌂</li>
+      </ul>
+      <h4>Buttons</h4>
+      <ul>
+        <li><b>Map</b>: Dark, Grey, Satellite, Terrain, Map, Outlines (sea, lakes, borders)</li>
+        <li><b>Filter</b>: Airborne, All, &lt; 3,000 m, &gt; 3,000 m</li>
+        <li><b>◎</b>: centre on my position; in its place, <b>⌂</b> then brings you back to the chosen place</li>
+        <li>On a phone, map, filter and number of aircraft are the three round buttons at the top; a tap shows the choice</li>
+        <li><b>max</b>: number of aircraft shown (8 to 128)</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Colours (altitude)</h4>
+      <div><span class="pt" style="background:#fb923c;margin-left:0"></span>&lt; 1,000 m<span class="pt" style="background:#facc15"></span>&lt; 3,000 m<span class="pt" style="background:#4ade80"></span>&lt; 7,000 m<br>
+        <span class="pt" style="background:#38bdf8;margin-left:0"></span>above<span class="pt" style="background:#9ca3af"></span>on ground<span class="pt" style="background:#ef4444"></span>emergency</div>
+      <h4>Markers</h4>
+      <ul>
+        <li><b>MIL</b> military, <b>HELI</b> helicopter, <b>EMERGENCY</b> squawk 7500/7600/7700</li>
+        <li><b>★</b> aircraft from the plane-alert-db list (police, government, rescue, historic…)</li>
+        <li>↗ ↘: climbing / descending; dotted trail: recent path</li>
+        <li>Altitude corrected with the local pressure (QNH) below 1,800 m</li>
+      </ul>
+      <h4>Settings ⚙</h4>
+      <ul>
+        <li>Place: city or address, <b>My position</b>, or latitude / longitude</li>
+        <li><b>Alerts</b>: low aircraft nearby, helicopter, rare aircraft, military or ★, emergency; banner on the radar (click: centre and follow), notification if the tab is hidden</li>
+        <li><b>Language</b> (Français / English) and <b>theme</b> (dark / light)</li>
+        <li>Direct link: <code>?lat=43.6&amp;lon=3.88&amp;nom=Montpellier</code></li>
+      </ul>
+      <h4>Sources</h4>
+      <div>Aircraft adsb.lol / adsb.fi · routes adsbdb · photos planespotters.net · airports OurAirports · maps OpenStreetMap, OpenFreeMap, Esri, OpenTopoMap.
+        On a PC, the relay (“Radar avions” window) must stay open.<br>
+        <a href="https://github.com/christophe034/radar-avions" target="_blank" rel="noopener">Project page on GitHub ↗</a></div>
+    </div>
+  </div>
+</template>
+
 <div id="reg">
   <form id="regForm" autocomplete="off">
-    <h3>Réglages du radar</h3>
-    <label for="rNom">Lieu (ville ou adresse)</label>
-    <div class="ligne cherche"><input type="text" id="rNom" maxlength="80" placeholder="ex. Montpellier"><div class="b" id="rCherche">Chercher</div></div>
+    <h3 data-t>Réglages du radar</h3>
+    <label for="rNom" data-t>Lieu (ville ou adresse)</label>
+    <div class="ligne cherche"><input type="text" id="rNom" maxlength="80" placeholder="ex. Montpellier"><div class="b" id="rCherche" data-t>Chercher</div></div>
     <div class="ligne">
       <div><label for="rLat">Latitude</label><input type="number" id="rLat" step="0.0001" min="-90" max="90" required></div>
       <div><label for="rLon">Longitude</label><input type="number" id="rLon" step="0.0001" min="-180" max="180" required></div>
     </div>
     <div class="note" id="rNote">Astuce : clic droit sur un lieu dans OpenStreetMap ou Google Maps pour copier ses coordonnées.</div>
-    <label class="coche"><input type="checkbox" id="rAlertes"> Alertes : avion bas tout près, hélicoptère, appareil rare ou militaire, urgence</label>
+    <label class="coche"><input type="checkbox" id="rAlertes"> <span data-t>Alertes : avion bas tout près, hélicoptère, appareil rare ou militaire, urgence</span></label>
+    <div class="ligne">
+      <div><label for="rLangue">Langue · Language</label><select id="rLangue"><option value="fr">Français</option><option value="en">English</option></select></div>
+      <div><label for="rTheme" data-t>Thème</label><select id="rTheme"><option value="sombre" data-t>Sombre</option><option value="clair" data-t>Clair</option></select></div>
+    </div>
     <div class="actions">
-      <div class="b" id="rIci">Ma position</div>
-      <div class="b" id="rAnnuler">Annuler</div>
-      <button class="b p" type="submit">Enregistrer</button>
+      <div class="b" id="rIci" data-t>Ma position</div>
+      <div class="b" id="rAnnuler" data-t>Annuler</div>
+      <button class="b p" type="submit" data-t>Enregistrer</button>
     </div>
   </form>
 </div>
@@ -252,7 +343,8 @@
 (function () {
   'use strict';
   // ------------------------------------------------------------------ réglages
-  var DEFAUT = { nom: '', lat: 48.8566, lon: 2.3522, alertes: true, regle: false };
+  var DEFAUT = { nom: '', lat: 48.8566, lon: 2.3522, alertes: true, regle: false, theme: 'sombre',
+                 langue: /^fr/i.test(navigator.language || 'fr') ? 'fr' : 'en' };
   var CLE = 'radar-avions.reglages';
   function lireReglages() {
     var c = {};
@@ -265,13 +357,96 @@
   }
   var R = lireReglages();
 
+  // ------------------------------------------------------------------ langue (français / anglais)
+  // Les textes sont écrits en français ; t('…') donne la traduction anglaise si l'anglais est choisi.
+  var LANG = R.langue === 'en' ? 'en' : 'fr', LOC = LANG === 'en' ? 'en-GB' : 'fr-FR';
+  var EN = {
+    'AVIONS': 'AIRCRAFT', 'Réglages du radar': 'Radar settings', 'Lieu (ville ou adresse)': 'Place (city or address)',
+    'Chercher': 'Search', 'Thème': 'Theme', 'Sombre': 'Dark', 'Clair': 'Light', 'Ma position': 'My position',
+    'Annuler': 'Cancel', 'Enregistrer': 'Save', 'ex. Montpellier': 'e.g. Montpellier',
+    'Alertes : avion bas tout près, hélicoptère, appareil rare ou militaire, urgence': 'Alerts: low aircraft nearby, helicopter, rare or military aircraft, emergency',
+    'Zoom avant (molette, touche +)': 'Zoom in (wheel, + key)', 'Zoom arrière (molette, touche −)': 'Zoom out (wheel, − key)',
+    'Centrer sur ma position': 'Centre on my position', 'Revenir au lieu choisi (touche Origine)': 'Back to the chosen place (Home key)',
+    'Réglages : lieu, alertes, langue, thème': 'Settings: place, alerts, language, theme', 'Aide (touche ?)': 'Help (? key)',
+    'Fond de carte (clic : suivant)': 'Map background (click: next)', 'Quels avions afficher': 'Which aircraft to show',
+    "Nombre maximum d'avions": 'Maximum number of aircraft',
+    'Rechercher : aéroport (MPL, Orly…), vol (AFR7503), immatriculation (F-HZUS), lieu…  ( / )': 'Search: airport (MPL, Heathrow…), flight (AFR7503), registration (F-HZUS), place…  ( / )',
+    'Gris': 'Grey', 'Relief': 'Terrain', 'Plan': 'Map', 'Contours': 'Outlines', 'Tous': 'All', 'En vol': 'Airborne',
+    '< 3 000 m': '< 3,000 m', '> 3 000 m': '> 3,000 m',
+    'carte déplacée': 'map moved', 'HORS LIGNE': 'OFFLINE', 'EN ATTENTE': 'WAITING', 'EN DIRECT': 'LIVE', 'RETARD': 'DELAYED',
+    'il y a {n} s': '{n} s ago', 'Recherche des avions…': 'Looking for aircraft…', 'Ciel vide pour ces réglages.': 'Empty sky for these settings.',
+    'au sol': 'on ground', 'URGENCE': 'EMERGENCY', 'HÉLICO': 'HELI',
+    ' (sans noms de lieux)': ' (no place names)', 'contributeurs OpenStreetMap': 'OpenStreetMap contributors',
+    'Avions': 'Aircraft', 'trajets': 'routes', 'carte': 'map',
+    'Avions : {f}': 'Aircraft: {f}', '{n} avions au plus': 'up to {n} aircraft', 'Fond : {f}': 'Map: {f}',
+    'Fiche technique SKYbrary': 'SKYbrary aircraft page', '{d} sur Wikipédia': '{d} on Wikipedia',
+    'Grand aéroport': 'Major airport', 'Aéroport': 'Airport', 'Aérodrome': 'Airfield',
+    'asphalte': 'asphalt', 'béton': 'concrete', 'herbe': 'grass', 'gravier': 'gravel', 'revêtue': 'paved', 'non revêtue': 'unpaved',
+    'terre': 'dirt', 'eau': 'water',
+    'Chargement des aéroports…': 'Loading airports…', 'Codes': 'Codes', 'Distance': 'Distance', 'Direction': 'Bearing',
+    'Altitude': 'Altitude', 'Vols réguliers': 'Scheduled flights', 'oui': 'yes', 'non': 'no', 'Pistes': 'Runways',
+    'Piste': 'Runway', 'éclairée': 'lit', 'Élévation': 'Elevation', 'Site officiel ↗': 'Official website ↗', 'Wikipédia ↗': 'Wikipedia ↗',
+    ' — voir sur la carte': ' — show on the map', 'Trajet inconnu': 'Unknown route', 'Vitesse': 'Speed', 'Vario': 'Vertical',
+    'Cap': 'Track', 'Type': 'Type', 'Immat.': 'Reg.', 'Transpondeur': 'Squawk', 'Suivre sur globe.adsb.lol ↗': 'Track on globe.adsb.lol ↗',
+    "Cette page a besoin de son relais : lancez « Lancer le radar.cmd » (double-clic) au lieu d'ouvrir index.html directement.":
+      'This page needs its relay: run “Lancer le radar.cmd” (double-click) instead of opening index.html directly.',
+    'Source indisponible ({e}). Nouvel essai dans 15 s.': 'Source unavailable ({e}). Retrying in 15 s.',
+    'Relais injoignable : la fenêtre « Radar avions » est-elle encore ouverte ?': 'Relay unreachable: is the “Radar avions” window still open?',
+    'URGENCE (transpondeur {s})': 'EMERGENCY (squawk {s})', 'passe bas tout près': 'flying low nearby',
+    'hélicoptère tout près': 'helicopter nearby', 'appareil militaire': 'military aircraft', '{n} suivi': '{n} followed',
+    'Astuce : clic droit sur un lieu dans OpenStreetMap ou Google Maps pour copier ses coordonnées.':
+      'Tip: right-click a place in OpenStreetMap or Google Maps to copy its coordinates.',
+    'Ce navigateur ne donne pas la position.': 'This browser does not provide the position.',
+    'Recherche de la position…': 'Getting your position…', 'Position trouvée (à {m} m près).': 'Position found (within {m} m).',
+    'Position refusée ou introuvable ({e}).': 'Position denied or unavailable ({e}).', 'Tapez un nom de lieu.': 'Type a place name.',
+    'Recherche de « {q} »…': 'Searching for “{q}”…', 'Lieu introuvable : précisez (ex. « Ganges, Hérault »).': 'Place not found: be more specific (e.g. “Ganges, Hérault”).',
+    "Recherche impossible pour l'instant : entrez les coordonnées.": 'Search unavailable right now: enter the coordinates.',
+    'Coordonnées invalides.': 'Invalid coordinates.', 'Chargement de la liste des aéroports…': 'Loading the airport list…',
+    'Vol ou immatriculation': 'Flight or registration', '(en vol maintenant)': '(airborne now)', 'Lieu « {q} »': 'Place “{q}”',
+    'Recherche du vol {q}…': 'Looking for flight {q}…', "Aucun vol {q} en l'air en ce moment (ou non capté).": 'No flight {q} in the air right now (or not received).',
+    'Recherche impossible : relancez le radar (relais à jour) ou réessayez.': 'Search failed: restart the radar (updated relay) or try again.',
+    'Lieu introuvable.': 'Place not found.', "Recherche de lieu impossible pour l'instant.": 'Place search unavailable right now.',
+    'Position non disponible': 'Position not available', 'ma position': 'my position', 'Ma position (à {m} m près)': 'My position (within {m} m)',
+    'Position refusée ou introuvable': 'Position denied or unavailable'
+  };
+  function t(s, v) {
+    var r = LANG === 'en' && EN[s] != null ? EN[s] : s;
+    if (v) Object.keys(v).forEach(function (k) { r = r.split('{' + k + '}').join(v[k]); });
+    return r;
+  }
+  document.documentElement.lang = LANG;
+  if (LANG === 'en') {                                     // textes fixes de la page
+    var aideEN = document.getElementById('aideEN');
+    document.querySelector('#aide>div').innerHTML = aideEN.innerHTML;
+    document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = t(e.textContent); });
+    document.querySelectorAll('[title]').forEach(function (e) { e.title = t(e.title); });
+    document.querySelectorAll('[placeholder]').forEach(function (e) { e.placeholder = t(e.placeholder); });
+  }
+  // ------------------------------------------------------------------ thème (sombre / clair)
+  var PALETTES = {
+    sombre: { fond: '#0e1117', voile: '8,12,20', eau: '#1c3a5c', bord: 'rgba(148,163,184,.45)', piste: 'rgba(226,232,240,.6)',
+              aeroG: '#fbbf24', aeroP: 'rgba(251,191,36,.6)', aeroT: 'rgba(251,191,36,.75)', halo: 'rgba(8,12,20,.85)',
+              anneau: 'rgba(148,163,184,.3)', anneauT: 'rgba(148,163,184,.85)', choix: '#fff', texte: 'rgba(241,245,249,.97)',
+              cercle: 'rgba(148,163,184,.5)', nord: 'rgba(226,232,240,.9)', balayage: '56,189,248' },
+    clair:  { fond: '#f8fafc', voile: '255,255,255', eau: '#bfdbfe', bord: 'rgba(71,85,105,.5)', piste: 'rgba(51,65,85,.55)',
+              aeroG: '#b45309', aeroP: 'rgba(180,83,9,.6)', aeroT: 'rgba(180,83,9,.85)', halo: 'rgba(255,255,255,.9)',
+              anneau: 'rgba(71,85,105,.28)', anneauT: 'rgba(51,65,85,.9)', choix: '#0f172a', texte: 'rgba(15,23,42,.95)',
+              cercle: 'rgba(71,85,105,.5)', nord: 'rgba(15,23,42,.9)', balayage: '2,132,199' }
+  };
+  var P = PALETTES.sombre;
+  function appliquerTheme() {
+    P = PALETTES[R.theme === 'clair' ? 'clair' : 'sombre'];
+    document.body.classList.toggle('clair', R.theme === 'clair');
+  }
+  appliquerTheme();
+
   var PORTEES = [3, 5, 10, 25, 55, 100, 200, 300, 450], iPortee = 4;   // km au bord du radar (450 : limite des sources)
   var MAXS = [8, 16, 32, 64, 128], iMax = 2;
   var FILTRES = [
-    { n: 'Tous', f: function () { return true; } },
-    { n: 'En vol', f: function (a) { return !a.sol; } },
-    { n: '< 3 000 m', f: function (a) { return !a.sol && a.alt != null && a.alt < 3000; } },
-    { n: '> 3 000 m', f: function (a) { return !a.sol && a.alt != null && a.alt >= 3000; } }
+    { id: 'tous', n: t('Tous'), f: function () { return true; } },
+    { id: 'vol', n: t('En vol'), f: function (a) { return !a.sol; } },
+    { id: 'bas', n: t('< 3 000 m'), f: function (a) { return !a.sol && a.alt != null && a.alt < 3000; } },
+    { id: 'haut', n: t('> 3 000 m'), f: function (a) { return !a.sol && a.alt != null && a.alt >= 3000; } }
   ], iFiltre = 1;
   try {                                                   // derniers choix de l'utilisateur
     var m = JSON.parse(localStorage.getItem(CLE + '.vue') || '{}');
@@ -392,17 +567,17 @@
     var d = a.vit / 3600 * dt, r = a.route * Math.PI / 180;
     return [p[0] + Math.sin(r) * d, p[1] + Math.cos(r) * d];
   }
-  function fmtAlt(a) { return a.sol ? 'au sol' : a.alt == null ? '—' : a.alt.toLocaleString('fr-FR') + ' m'; }
+  function fmtAlt(a) { return a.sol ? t('au sol') : a.alt == null ? '—' : a.alt.toLocaleString(LOC) + ' m'; }
   function fleche(vz) { return vz > 1.5 ? ' ↗' : vz < -1.5 ? ' ↘' : ''; }
   function nom(a) { return a.vol || a.immat || a.id; }
   function badges(a) {
-    return (a.urgence ? '<span class="tag u">URGENCE</span>' : '') +
+    return (a.urgence ? '<span class="tag u">' + t('URGENCE') + '</span>' : '') +
       (a.militaire ? '<span class="tag m">MIL</span>' : '') +
-      (a.helico ? '<span class="tag h">HÉLICO</span>' : '') +
+      (a.helico ? '<span class="tag h">' + t('HÉLICO') + '</span>' : '') +
       (a.liste || a.rare ? '<span class="tag lst">' + (a.liste ? '★' : 'RARE') + '</span>' : '');
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function rose(d) { return ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'][Math.round(d / 45) % 8]; }
+  function rose(d) { return (LANG === 'en' ? ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] : ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'])[Math.round(d / 45) % 8]; }
 
   function distanceCap(lat, lon) {
     var r = 6371, p1 = R.lat * Math.PI / 180, p2 = lat * Math.PI / 180;
@@ -423,20 +598,20 @@
   // ------------------------------------------------------------------ fonds de carte au choix
   // url(z, x, y) ; sombre : passée en sombre au chargement ; voile : assombrissement par-dessus
   // (les avions et leurs noms restent lisibles) ; max : zoom le plus fin disponible.
-  var OSM = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs OpenStreetMap</a>';
+  var OSM = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">' + t('contributeurs OpenStreetMap') + '</a>';
   var ESRI = 'Esri';
   var FONDS = [
-    { id: 'sombre', n: 'Sombre', max: 18, voile: .25, sombre: true, credit: OSM,
+    { id: 'sombre', n: t('Sombre'), max: 18, voile: .25, sombre: true, credit: OSM,
       url: function (z, x, y) { return 'https://tile.openstreetmap.org/' + z + '/' + x + '/' + y + '.png'; } },
-    { id: 'gris', n: 'Gris', max: 16, voile: .1, credit: ESRI + ' (sans noms de lieux)',
+    { id: 'gris', n: t('Gris'), max: 16, voile: .1, credit: ESRI + t(' (sans noms de lieux)'),
       url: function (z, x, y) { return 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/' + z + '/' + y + '/' + x; } },
     { id: 'satellite', n: 'Satellite', max: 18, voile: .35, credit: ESRI + ', Maxar, Earthstar Geographics',
       url: function (z, x, y) { return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/' + z + '/' + y + '/' + x; } },
-    { id: 'relief', n: 'Relief', max: 17, voile: .4, credit: OSM + ', SRTM · style © OpenTopoMap (CC-BY-SA)',
+    { id: 'relief', n: t('Relief'), max: 17, voile: .4, credit: OSM + ', SRTM · style © OpenTopoMap (CC-BY-SA)',
       url: function (z, x, y) { return 'https://' + 'abc'[(x + y) % 3] + '.tile.opentopomap.org/' + z + '/' + x + '/' + y + '.png'; } },
-    { id: 'clair', n: 'Plan', max: 18, voile: .3, credit: OSM,
+    { id: 'clair', n: t('Plan'), max: 18, voile: .3, credit: OSM,
       url: function (z, x, y) { return 'https://tile.openstreetmap.org/' + z + '/' + x + '/' + y + '.png'; } },
-    { id: 'aucun', n: 'Contours', voile: 0, credit: 'OpenFreeMap, ' + OSM }
+    { id: 'aucun', n: t('Contours'), voile: 0, credit: 'OpenFreeMap, ' + OSM }
   ], iFond = 0;
   try { var f0 = JSON.parse(localStorage.getItem(CLE + '.vue') || '{}').fond; FONDS.forEach(function (f, i) { if (f.id === f0) iFond = i; }); } catch (e) { }
   // pastilles du téléphone : une icône par choix ; un appui affiche le nom un instant
@@ -448,9 +623,9 @@
     relief: SVG('<path d="m2 20 7-12 4 6 3-4 6 10z"/>'),
     clair: SVG('<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>'),
     aucun: SVG('<path d="M3 15c3-3 5 1 8-2s5-1 7-4 3-2 3-2"/><path d="M3 20c3-2 6 1 9-1s6-1 9-3"/>'),
-    'Tous': SVG('<g transform="translate(2.4 0) scale(.8)"><path d="M12 2v7l8 5v2l-8-2.5V19l2.5 2v1L12 21l-2.5 1v-1L12 19v-5.5L4 16v-2l8-5V2"/></g><path d="M3 22h18"/>'),
-    'En vol': SVG('<path d="M12 2v7l8 5v2l-8-2.5V19l2.5 2v1L12 21l-2.5 1v-1L12 19v-5.5L4 16v-2l8-5V2"/>'),
-    '< 3 000 m': '&lt;3k', '> 3 000 m': '&gt;3k'
+    tous: SVG('<g transform="translate(2.4 0) scale(.8)"><path d="M12 2v7l8 5v2l-8-2.5V19l2.5 2v1L12 21l-2.5 1v-1L12 19v-5.5L4 16v-2l8-5V2"/></g><path d="M3 22h18"/>'),
+    vol: SVG('<path d="M12 2v7l8 5v2l-8-2.5V19l2.5 2v1L12 21l-2.5 1v-1L12 19v-5.5L4 16v-2l8-5V2"/>'),
+    bas: '&lt;3k', haut: '&gt;3k'
   };
   function etiquette(id, cle, texte) {
     var ic = ICONES[cle] || ('' + cle);
@@ -465,7 +640,7 @@
   function majFond() {
     var f = FONDS[iFond];
     etiquette('fond', f.id, f.n);
-    $('credits').innerHTML = 'Avions <a href="https://adsb.lol" target="_blank" rel="noopener">adsb.lol</a> · trajets adsbdb' + (f.credit ? ' · carte ' + f.credit : '');
+    $('credits').innerHTML = t('Avions') + ' <a href="https://adsb.lol" target="_blank" rel="noopener">adsb.lol</a> · ' + t('trajets') + ' adsbdb' + (f.credit ? ' · ' + t('carte') + ' ' + f.credit : '');
   }
 
   var tuiles = {}, nbTuiles = 0;
@@ -610,9 +785,9 @@
     }
     function trace(l) { for (var q = 0; q < l.length; q += 2) { var p = km(l[q], l[q + 1]); if (q) ctx.lineTo(X(p), Y(p)); else ctx.moveTo(X(p), Y(p)); } }
     var liste = Object.keys(aDessiner).sort();
-    ctx.fillStyle = '#1c3a5c';
+    ctx.fillStyle = P.eau;
     liste.forEach(function (k) { aDessiner[k].eau.forEach(function (anneaux) { ctx.beginPath(); anneaux.forEach(trace); ctx.fill('evenodd'); }); });
-    ctx.strokeStyle = 'rgba(148,163,184,.45)'; ctx.lineWidth = 1; ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = P.bord; ctx.lineWidth = 1; ctx.setLineDash([5, 4]);
     ctx.beginPath(); liste.forEach(function (k) { aDessiner[k].bords.forEach(trace); }); ctx.stroke();
     ctx.setLineDash([]);
   }
@@ -652,13 +827,13 @@
 
     ctx.save();
     ctx.beginPath(); ctx.arc(c, c, Rr, 0, 7); ctx.clip();
-    ctx.fillStyle = '#0e1117'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = P.fond; ctx.fillRect(0, 0, w, h);
     fond(X, Y, dpr, k);
-    if (FONDS[iFond].voile) { ctx.fillStyle = 'rgba(8,12,20,' + FONDS[iFond].voile + ')'; ctx.fillRect(0, 0, w, h); }   // avions lisibles
+    if (FONDS[iFond].voile) { ctx.fillStyle = 'rgba(' + P.voile + ',' + FONDS[iFond].voile + ')'; ctx.fillRect(0, 0, w, h); }   // avions lisibles
 
     // pistes (jusqu'à 100 km de portée), puis les aéroports : code en ambre, nom quand on est près
     if (portee() <= 100) {
-      ctx.strokeStyle = 'rgba(226,232,240,.6)'; ctx.lineCap = 'butt';
+      ctx.strokeStyle = P.piste; ctx.lineCap = 'butt';
       AERO.pistes.forEach(function (p) {
         if (!p[5] && portee() > 25) return;                    // pistes des petits aérodromes : seulement de près
         var a = km(p[0], p[1]), b = km(p[2], p[3]);
@@ -673,20 +848,20 @@
       if (portee() > 200 && (v[5] || {}).type !== 'large_airport') return;   // de très loin : les grands seulement
       var p = km(v[0], v[1]), x = X(p), y = Y(p);
       if (Math.abs(p[0]) > portee() * 1.1 || Math.abs(p[1]) > portee() * 1.1) return;
-      ctx.strokeStyle = grand ? '#fbbf24' : 'rgba(251,191,36,.6)'; ctx.lineWidth = grand ? 2 : 1.5;
+      ctx.strokeStyle = grand ? P.aeroG : P.aeroP; ctx.lineWidth = grand ? 2 : 1.5;
       ctx.beginPath(); ctx.arc(x, y, grand ? 7 : 4.5, 0, 7); ctx.stroke();
-      if (sel === 'apt:' + v[2]) { ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 12, 0, 7); ctx.stroke(); }
+      if (sel === 'apt:' + v[2]) { ctx.lineWidth = 2; ctx.strokeStyle = P.choix; ctx.beginPath(); ctx.arc(x, y, 12, 0, 7); ctx.stroke(); }
       ecranAero.push({ id: 'apt:' + v[2], x: x, y: y });
       ctx.font = (grand ? 'bold 12px' : '10px') + ' Roboto,"Segoe UI",sans-serif';
-      var t = v[2] + (grand && portee() <= 55 && v[3] ? '  ' + v[3] : '');
-      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,12,20,.85)'; ctx.strokeText(t, x + 10, y + 4);
-      ctx.fillStyle = grand ? '#fbbf24' : 'rgba(251,191,36,.75)'; ctx.fillText(t, x + 10, y + 4);
-      etiqAero.push({ x: x + 8, y: y - 9, w: ctx.measureText(t).width + 4, h: 15 });
+      var et = v[2] + (grand && portee() <= 55 && v[3] ? '  ' + v[3] : '');
+      ctx.lineWidth = 3; ctx.strokeStyle = P.halo; ctx.strokeText(et, x + 10, y + 4);
+      ctx.fillStyle = grand ? P.aeroG : P.aeroT; ctx.fillText(et, x + 10, y + 4);
+      etiqAero.push({ x: x + 8, y: y - 9, w: ctx.measureText(et).width + 4, h: 15 });
     });
 
     // anneaux
-    ctx.strokeStyle = 'rgba(148,163,184,.3)'; ctx.lineWidth = 1;
-    ctx.fillStyle = 'rgba(148,163,184,.85)'; ctx.font = '11px Roboto,"Segoe UI",sans-serif';
+    ctx.strokeStyle = P.anneau; ctx.lineWidth = 1;
+    ctx.fillStyle = P.anneauT; ctx.font = '11px Roboto,"Segoe UI",sans-serif';
     anneaux().forEach(function (r) {
       ctx.beginPath(); ctx.arc(c, c, r * k, 0, 7); ctx.stroke();
       ctx.fillText(r + ' km', c + 3, c - r * k + 12);
@@ -696,7 +871,7 @@
     // balayage (décoratif, un tour en 20 s)
     var bal = (Date.now() / 20000 * Math.PI * 2) % (Math.PI * 2);
     var g = ctx.createRadialGradient(c, c, 0, c, c, Rr);
-    g.addColorStop(0, 'rgba(56,189,248,0)'); g.addColorStop(1, 'rgba(56,189,248,.10)');
+    g.addColorStop(0, 'rgba(' + P.balayage + ',0)'); g.addColorStop(1, 'rgba(' + P.balayage + ',.10)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(c, c);
     ctx.arc(c, c, Rr, bal - 0.5 - Math.PI / 2, bal - Math.PI / 2); ctx.closePath(); ctx.fill();
 
@@ -719,14 +894,14 @@
     places.sort(function (u, v) { return (v.a.id === sel) - (u.a.id === sel) || (u.a.dist || 0) - (v.a.dist || 0); });
     var etiq = {};
     places.forEach(function (s) {
-      var a = s.a, t = nom(a);
-      if (!a.sol && a.alt != null) t += '  ' + (a.alt >= 1000 ? (a.alt / 1000).toFixed(1) + ' km' : a.alt + ' m');
+      var a = s.a, et = nom(a);
+      if (!a.sol && a.alt != null) et += '  ' + (a.alt >= 1000 ? (a.alt / 1000).toFixed(1) + ' km' : a.alt + ' m');
       ctx.font = (a.id === sel ? 'bold ' : '') + '11px Roboto,"Segoe UI",sans-serif';
-      var tw = ctx.measureText(t).width;
+      var tw = ctx.measureText(et).width;
       var essais = [[s.x + 11, s.y - 6], [s.x + 11, s.y + 16], [s.x - 11 - tw, s.y - 6], [s.x - 11 - tw, s.y + 16]];
       for (var i = 0; i < essais.length; i++) {
         var q = { x: essais[i][0] - 2, y: essais[i][1] - 11, w: tw + 4, h: 15 };
-        if (libre(q) || (a.id === sel && i === essais.length - 1)) { etiq[a.id] = { t: t, x: essais[i][0], y: essais[i][1] }; boites.push(q); break; }
+        if (libre(q) || (a.id === sel && i === essais.length - 1)) { etiq[a.id] = { t: et, x: essais[i][0], y: essais[i][1] }; boites.push(q); break; }
       }
     });
 
@@ -746,7 +921,7 @@
         ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(X(f), Y(f)); ctx.stroke();
         ctx.setLineDash([]); ctx.globalAlpha = 1;
       }
-      if (a.id === sel) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 14, 0, 7); ctx.stroke(); }
+      if (a.id === sel) { ctx.strokeStyle = P.choix; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 14, 0, 7); ctx.stroke(); }
       if (a.urgence) { ctx.strokeStyle = 'rgba(239,68,68,' + (0.4 + 0.4 * Math.sin(Date.now() / 200)) + ')'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 18, 0, 7); ctx.stroke(); }
       ctx.save(); ctx.translate(x, y); ctx.rotate((a.route || 0) * Math.PI / 180); ctx.fillStyle = col;
       if (a.helico) {                                                 // hélicoptère : rond + rotor
@@ -760,15 +935,15 @@
       var e = etiq[a.id];
       if (e) {
         ctx.font = (a.id === sel ? 'bold ' : '') + '11px Roboto,"Segoe UI",sans-serif';
-        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,12,20,.85)'; ctx.strokeText(e.t, e.x, e.y);   // lisible sur la carte
-        ctx.fillStyle = 'rgba(241,245,249,.97)'; ctx.fillText(e.t, e.x, e.y);
+        ctx.lineWidth = 3; ctx.strokeStyle = P.halo; ctx.strokeText(e.t, e.x, e.y);   // lisible sur la carte
+        ctx.fillStyle = P.texte; ctx.fillText(e.t, e.x, e.y);
       }
       ecran.push({ id: a.id, x: x, y: y });
     });
     ctx.restore();
-    ctx.strokeStyle = 'rgba(148,163,184,.5)'; ctx.lineWidth = 1.5;
+    ctx.strokeStyle = P.cercle; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(c, c, Rr, 0, 7); ctx.stroke();
-    ctx.fillStyle = 'rgba(226,232,240,.9)'; ctx.font = 'bold 12px Roboto,"Segoe UI",sans-serif';
+    ctx.fillStyle = P.nord; ctx.font = 'bold 12px Roboto,"Segoe UI",sans-serif';
     ctx.fillText('N', c - 4, 14);
   }
   function anneaux() {
@@ -779,19 +954,19 @@
   // ------------------------------------------------------------------ liste et fiche
   function etat() {
     var e = $('etat');
-    $('lieu').textContent = deplace() ? '· ' + (nomVue || 'carte déplacée') + (R.nom ? ' (⌂ ' + R.nom + ')' : '') : R.nom ? '· ' + R.nom : '';
+    $('lieu').textContent = deplace() ? '· ' + (nomVue || t('carte déplacée')) + (R.nom ? ' (⌂ ' + R.nom + ')' : '') : R.nom ? '· ' + R.nom : '';
     $('maison').style.display = deplace() ? '' : 'none';
     $('ici').style.display = deplace() ? 'none' : '';      // même place : ◎ au lieu choisi, ⌂ ailleurs
     if (!maj) {
-      e.textContent = erreur ? 'HORS LIGNE' : 'EN ATTENTE';
+      e.textContent = erreur ? t('HORS LIGNE') : t('EN ATTENTE');
       e.style.background = erreur ? '#7f1d1d' : '#334155'; e.style.color = erreur ? '#fecaca' : '#cbd5e1';
       $('sub').textContent = ''; return;
     }
     var age = (Date.now() - maj) / 1000;
-    if (age < 40) { e.textContent = 'EN DIRECT'; e.style.background = '#14532d'; e.style.color = '#bbf7d0'; }
-    else if (age < 120) { e.textContent = 'RETARD'; e.style.background = '#713f12'; e.style.color = '#fde68a'; }
-    else { e.textContent = 'HORS LIGNE'; e.style.background = '#7f1d1d'; e.style.color = '#fecaca'; }
-    $('sub').textContent = vus.length + ' / ' + tous.length + ' · ' + portee() + ' km · il y a ' + Math.round(age) + ' s' + (source ? ' · ' + source : '');
+    if (age < 40) { e.textContent = t('EN DIRECT'); e.style.background = '#14532d'; e.style.color = '#bbf7d0'; }
+    else if (age < 120) { e.textContent = t('RETARD'); e.style.background = '#713f12'; e.style.color = '#fde68a'; }
+    else { e.textContent = t('HORS LIGNE'); e.style.background = '#7f1d1d'; e.style.color = '#fecaca'; }
+    $('sub').textContent = vus.length + ' / ' + tous.length + ' · ' + portee() + ' km · ' + t('il y a {n} s', { n: Math.round(age) }) + (source ? ' · ' + source : '');
   }
   function liste() {
     etat();
@@ -799,10 +974,10 @@
     if (sel) { fiche(); return; }
     $('fiche').style.display = 'none'; L.style.display = 'flex';
     if (!maj) {
-      L.innerHTML = '<div id="empty">' + (erreur ? esc(erreur) : 'Recherche des avions…') + '</div>';
+      L.innerHTML = '<div id="empty">' + (erreur ? esc(erreur) : t('Recherche des avions…')) + '</div>';
       return;
     }
-    if (!vus.length) { L.innerHTML = '<div id="empty">Ciel vide pour ces réglages.</div>'; return; }
+    if (!vus.length) { L.innerHTML = '<div id="empty">' + t('Ciel vide pour ces réglages.') + '</div>'; return; }
     var haut = L.scrollTop;                    // tous les avions ; ceux du bas en faisant défiler la liste
     L.innerHTML = '';
     var large = L.clientWidth >= 520;          // assez de place : villes en entier et compagnie
@@ -862,20 +1037,20 @@
   // la désignation complète (avec le code seul, Wikipédia tombe souvent sur une page d'homonymie)
   function lienType(a) {
     if (!a.type || !/^[A-Z0-9]{2,4}$/.test(a.type)) return esc(a.type || '—');
-    var h = '<a href="https://skybrary.aero/aircraft/' + a.type.toLowerCase() + '" target="_blank" rel="noopener" title="Fiche technique SKYbrary">' + esc(a.type) + '</a>';
-    if (a.desc) h += ' <a class="wiki" href="https://fr.wikipedia.org/w/index.php?search=' + encodeURIComponent(a.desc) + '" target="_blank" rel="noopener" title="' + esc(a.desc) + ' sur Wikipédia">W</a>';
+    var h = '<a href="https://skybrary.aero/aircraft/' + a.type.toLowerCase() + '" target="_blank" rel="noopener" title="' + t('Fiche technique SKYbrary') + '">' + esc(a.type) + '</a>';
+    if (a.desc) h += ' <a class="wiki" href="https://' + LANG + '.wikipedia.org/w/index.php?search=' + encodeURIComponent(a.desc) + '" target="_blank" rel="noopener" title="' + esc(t('{d} sur Wikipédia', { d: a.desc })) + '">W</a>';
     return h;
   }
-  var TYPES_AERO = { large_airport: 'Grand aéroport', medium_airport: 'Aéroport', small_airport: 'Aérodrome' };
+  var TYPES_AERO = { large_airport: t('Grand aéroport'), medium_airport: t('Aéroport'), small_airport: t('Aérodrome') };
   var SOLS = { ASP: 'asphalte', ASPH: 'asphalte', CON: 'béton', CONC: 'béton', GRS: 'herbe', GRASS: 'herbe', TURF: 'herbe',
                GRE: 'gravier', GVL: 'gravier', paved: 'revêtue', unpaved: 'non revêtue', grass: 'herbe', DIRT: 'terre', WATER: 'eau' };
   var pays = null;
   function nomPays(c) {                                  // code ISO -> « Arabie saoudite »
-    try { pays = pays || new Intl.DisplayNames(['fr'], { type: 'region' }); return pays.of(c) || c; } catch (e) { return c; }
+    try { pays = pays || new Intl.DisplayNames([LANG], { type: 'region' }); return pays.of(c) || c; } catch (e) { return c; }
   }
   function ficheAero() {
     var code = sel.slice(4), v = AERO.aero.filter(function (x) { return x[2] === code; })[0];
-    if (!v && AERO.charge) { $('list').style.display = 'none'; $('fiche').style.display = 'flex'; $('fc').innerHTML = '<div class="cie">Chargement des aéroports…</div>'; return; }
+    if (!v && AERO.charge) { $('list').style.display = 'none'; $('fiche').style.display = 'flex'; $('fc').innerHTML = '<div class="cie">' + t('Chargement des aéroports…') + '</div>'; return; }
     if (!v) { sel = null; liste(); return; }
     var i = v[5] || {}, p = km(v[0], v[1]), d = Math.round(Math.hypot(p[0], p[1]) * 10) / 10;
     var cap = Math.round((Math.atan2(p[0], p[1]) * 180 / Math.PI + 360) % 360);
@@ -883,22 +1058,22 @@
     var F = $('fiche'); F.style.display = 'flex'; F.style.setProperty('--c', '#fbbf24');
     var codes = [i.iata, i.icao].filter(Boolean).join(' · ');
     var cases = [
-      ['Codes', codes || code], ['Distance', d + ' km'], ['Direction', cap + '° ' + rose(cap)],
-      ['Altitude', i.alt == null ? '—' : i.alt + ' m'], ['Vols réguliers', i.regulier ? 'oui' : 'non'], ['Pistes', (i.pistes || []).length || '—']
+      [t('Codes'), codes || code], [t('Distance'), d + ' km'], [t('Direction'), cap + '° ' + rose(cap)],
+      [t(LANG === 'en' ? 'Élévation' : 'Altitude'), i.alt == null ? '—' : i.alt + ' m'], [t('Vols réguliers'), i.regulier ? t('oui') : t('non')], [t('Pistes'), (i.pistes || []).length || '—']
     ];
     var pistes = (i.pistes || []).map(function (q) {
-      var sol = q[3] ? (SOLS[q[3]] || SOLS[q[3].toUpperCase()] || q[3].toLowerCase()) : '';
-      return '<div>Piste <b>' + esc(q[0]) + '</b>' + (q[1] ? ' · ' + q[1] + ' m' : '') + (q[2] ? ' × ' + q[2] + ' m' : '') +
-        (sol ? ' · ' + esc(sol) : '') + (q[4] ? ' · éclairée' : '') + '</div>';
+      var sol = q[3] ? t(SOLS[q[3]] || SOLS[q[3].toUpperCase()] || q[3].toLowerCase()) : '';
+      return '<div>' + t('Piste') + ' <b>' + esc(q[0]) + '</b>' + (q[1] ? ' · ' + q[1] + ' m' : '') + (q[2] ? ' × ' + q[2] + ' m' : '') +
+        (sol ? ' · ' + esc(sol) : '') + (q[4] ? ' · ' + t('éclairée') : '') + '</div>';
     }).join('');
-    var wiki = i.wiki || 'https://fr.wikipedia.org/w/index.php?search=' + encodeURIComponent(i.nom || code);
-    $('fc').innerHTML = '<h2>' + esc(code) + ' <small style="font-size:15px;color:#fbbf24">' + esc(TYPES_AERO[i.type] || 'Aérodrome') + '</small></h2>' +
+    var wiki = (LANG === 'fr' && i.wiki) || 'https://' + LANG + '.wikipedia.org/w/index.php?search=' + encodeURIComponent(i.nom || code);
+    $('fc').innerHTML = '<h2>' + esc(code) + ' <small style="font-size:15px;color:#fbbf24">' + esc(TYPES_AERO[i.type] || t('Aérodrome')) + '</small></h2>' +
       '<div class="cie">' + esc(i.nom || v[3]) + (i.ville ? ' · ' + esc(i.ville) : '') + (i.pays ? ' · ' + esc(nomPays(i.pays)) : '') + '</div>' +
       '<div class="g" style="margin-top:12px">' + cases.map(function (c) { return '<div>' + c[0] + '<b>' + esc(String(c[1])) + '</b></div>'; }).join('') + '</div>' +
       (pistes ? '<div class="pistes">' + pistes + '</div>' : '') +
       '<div class="liens">' +
-        '<a href="' + esc(wiki) + '" target="_blank" rel="noopener">Wikipédia ↗</a>' +
-        (i.site ? '<a href="' + esc(i.site) + '" target="_blank" rel="noopener">Site officiel ↗</a>' : '') +
+        '<a href="' + esc(wiki) + '" target="_blank" rel="noopener">' + t('Wikipédia ↗') + '</a>' +
+        (i.site ? '<a href="' + esc(i.site) + '" target="_blank" rel="noopener">' + t('Site officiel ↗') + '</a>' : '') +
         '<a href="https://ourairports.com/airports/' + encodeURIComponent(i.icao || code) + '/" target="_blank" rel="noopener">OurAirports ↗</a>' +
       '</div>';
   }
@@ -912,14 +1087,14 @@
     function bout(ville, code, pos, nomComplet) {          // cliquable : la carte va à l'aéroport
       var h = esc(ville || '?') + ' <small>' + esc(code || '') + '</small>';
       if (!code || !pos || pos[0] == null) return '<span>' + h + '</span>';
-      return '<span class="apt" data-code="' + esc(code) + '" data-lat="' + pos[0] + '" data-lon="' + pos[1] + '" title="' + esc(nomComplet || '') + ' — voir sur la carte">' + h + '</span>';
+      return '<span class="apt" data-code="' + esc(code) + '" data-lat="' + pos[0] + '" data-lon="' + pos[1] + '" title="' + esc((nomComplet || '') + t(' — voir sur la carte')) + '">' + h + '</span>';
     }
     var traj = tj ? '<div class="traj">' + bout(tj.de, tj.deCode, tj.dePos, tj.deNom) + '<span>→</span>' + bout(tj.vers, tj.versCode, tj.versPos, tj.versNom) + '</div>'
-      : '<div class="traj"><small>Trajet inconnu</small></div>';
+      : '<div class="traj"><small>' + t('Trajet inconnu') + '</small></div>';
     var cases = [
-      ['Altitude', fmtAlt(a)], ['Vitesse', a.vit == null ? '—' : a.vit + ' km/h'], ['Vario', (a.vz > 0 ? '+' : '') + a.vz + ' m/s'],
-      ['Distance', a.dist + ' km'], ['Direction', a.cap + '° ' + rose(a.cap)], ['Cap', a.route == null ? '—' : Math.round(a.route) + '°'],
-      ['Type', lienType(a), 1], ['Immat.', a.immat || '—'], ['Transpondeur', a.squawk || '—']
+      [t('Altitude'), fmtAlt(a)], [t('Vitesse'), a.vit == null ? '—' : a.vit + ' km/h'], [t('Vario'), (a.vz > 0 ? '+' : '') + a.vz + ' m/s'],
+      [t('Distance'), a.dist + ' km'], [t('Direction'), a.cap + '° ' + rose(a.cap)], [t('Cap'), a.route == null ? '—' : Math.round(a.route) + '°'],
+      [t('Type'), lienType(a), 1], [t('Immat.'), a.immat || '—'], [t('Transpondeur'), a.squawk || '—']
     ];
     var hautF = F.dataset.id === sel ? F.scrollTop : 0; F.dataset.id = sel;   // même avion : la fiche reste où on l'a fait défiler
     $('fc').innerHTML = '<h2>' + logo(tj) + esc(nom(a)) + badges(a) + '</h2>' +
@@ -927,7 +1102,7 @@
       (a.liste ? '<div class="cie" style="color:#f9a8d4">★ ' + esc(a.liste) + '</div>' : '') + traj +
       '<div class="g">' + cases.map(function (c) { return '<div>' + c[0] + '<b>' + (c[2] ? c[1] : esc(c[1])) + '</b></div>'; }).join('') + '</div>' +
       '<div class="photo" id="photo"></div>' +
-      '<a href="https://globe.adsb.lol/?icao=' + encodeURIComponent(a.id) + '" target="_blank" rel="noopener">Suivre sur globe.adsb.lol ↗</a>';
+      '<a href="https://globe.adsb.lol/?icao=' + encodeURIComponent(a.id) + '" target="_blank" rel="noopener">' + t('Suivre sur globe.adsb.lol ↗') + '</a>';
     photo(a);
     F.scrollTop = hautF;
   }
@@ -938,21 +1113,21 @@
     chargerAeroports();
     clearTimeout(minuterie);
     if (location.protocol === 'file:') {
-      erreur = 'Cette page a besoin de son relais : lancez « Lancer le radar.cmd » (double-clic) au lieu d\'ouvrir index.html directement.';
+      erreur = t("Cette page a besoin de son relais : lancez « Lancer le radar.cmd » (double-clic) au lieu d'ouvrir index.html directement.");
       liste(); return;
     }
     var nm = Math.min(250, Math.ceil(portee() * 1.15 / 1.852));
     var lieu = R.lat + ',' + R.lon;
     fetch('api/avions?lat=' + R.lat.toFixed(4) + '&lon=' + R.lon.toFixed(4) + '&nm=' + nm, { cache: 'no-store' })
       .then(function (r) {
-        if (!r.ok) return r.text().then(function (t) { throw new Error('Source indisponible (' + (t || r.status) + '). Nouvel essai dans 15 s.'); });
+        if (!r.ok) return r.text().then(function (x) { var tr = t; throw new Error(tr('Source indisponible ({e}). Nouvel essai dans 15 s.', { e: x || r.status })); });
         source = r.headers.get('X-Radar-Source') || '';
         try { listeAlerte = JSON.parse(decodeURIComponent(r.headers.get('X-Radar-Liste') || '%7B%7D')); } catch (e) { listeAlerte = {}; }
         return r.json();
       })
       .then(function (j) { if (lieu === R.lat + ',' + R.lon) { traite(j); erreur = ''; } })
       .catch(function (e) {
-        erreur = e instanceof TypeError ? 'Relais injoignable : la fenêtre « Radar avions » est-elle encore ouverte ?' : e.message;
+        erreur = e instanceof TypeError ? t('Relais injoignable : la fenêtre « Radar avions » est-elle encore ouverte ?') : e.message;
       })
       .then(function () { liste(); minuterie = setTimeout(releve, 15000); });
   }
@@ -1065,10 +1240,10 @@
     tous.forEach(function (a) {
       if (alertesVues[a.id]) return;
       var motif = null;
-      if (a.urgence) motif = 'URGENCE (transpondeur ' + (a.squawk || '?') + ')';
-      else if (!a.sol && a.dist <= ALERTES.bas_km && a.alt != null && a.alt <= ALERTES.bas_m) motif = 'passe bas tout près';
-      else if (a.helico && a.dist <= ALERTES.helico_km) motif = 'hélicoptère tout près';
-      else if ((a.liste || a.rare || a.militaire) && a.dist <= ALERTES.rare_km) motif = a.liste || a.rare || 'appareil militaire';
+      if (a.urgence) motif = t('URGENCE (transpondeur {s})', { s: a.squawk || '?' });
+      else if (!a.sol && a.dist <= ALERTES.bas_km && a.alt != null && a.alt <= ALERTES.bas_m) motif = t('passe bas tout près');
+      else if (a.helico && a.dist <= ALERTES.helico_km) motif = t('hélicoptère tout près');
+      else if ((a.liste || a.rare || a.militaire) && a.dist <= ALERTES.rare_km) motif = a.liste || a.rare || t('appareil militaire');
       if (!motif) return;
       alertesVues[a.id] = now;
       var titre = '✈ ' + nom(a) + ' — ' + motif, texte = [a.type, fmtAlt(a), a.dist + ' km'].filter(Boolean).join(' · ');
@@ -1084,14 +1259,15 @@
     this.style.display = 'none';
     var id = this.dataset.id, a = tous.filter(function (x) { return x.id === id; })[0];
     if (!a) return;
-    suivi = sel = id; nomVue = nom(a) + ' suivi';
+    suivi = sel = id; nomVue = t('{n} suivi', { n: nom(a) });
     R.lat = a.lat; R.lon = a.lon; centre(); recalcule(); releve(); liste();
   });
 
   // ------------------------------------------------------------------ réglages (fenêtre)
   function ouvrirReglages() {
     $('rNom').value = R.nom; $('rLat').value = maison.lat; $('rLon').value = maison.lon; $('rAlertes').checked = R.alertes;
-    $('rNote').textContent = 'Astuce : clic droit sur un lieu dans OpenStreetMap ou Google Maps pour copier ses coordonnées.';
+    $('rLangue').value = LANG; $('rTheme').value = R.theme === 'clair' ? 'clair' : 'sombre';
+    $('rNote').textContent = t('Astuce : clic droit sur un lieu dans OpenStreetMap ou Google Maps pour copier ses coordonnées.');
     $('reg').style.display = 'flex'; $('rNom').focus();
   }
   function fermerReglages() { $('reg').style.display = 'none'; }
@@ -1111,27 +1287,27 @@
   $('regler').addEventListener('click', ouvrirReglages);
   $('rAnnuler').addEventListener('click', fermerReglages);
   $('rIci').addEventListener('click', function () {
-    if (!navigator.geolocation) { $('rNote').textContent = 'Ce navigateur ne donne pas la position.'; return; }
-    $('rNote').textContent = 'Recherche de la position…';
+    if (!navigator.geolocation) { $('rNote').textContent = t('Ce navigateur ne donne pas la position.'); return; }
+    $('rNote').textContent = t('Recherche de la position…');
     navigator.geolocation.getCurrentPosition(function (p) {
       $('rLat').value = p.coords.latitude.toFixed(4); $('rLon').value = p.coords.longitude.toFixed(4);
-      $('rNote').textContent = 'Position trouvée (à ' + Math.round(p.coords.accuracy) + ' m près).';
-    }, function (e) { $('rNote').textContent = 'Position refusée ou introuvable (' + e.message + ').'; }, { timeout: 15000 });
+      $('rNote').textContent = t('Position trouvée (à {m} m près).', { m: Math.round(p.coords.accuracy) });
+    }, function (e) { $('rNote').textContent = t('Position refusée ou introuvable ({e}).', { e: e.message }); }, { timeout: 15000 });
   });
   // Coordonnées d'un lieu à partir de son nom (Nominatim, géocodeur d'OpenStreetMap)
   function chercherLieu(ensuite) {
     var q = $('rNom').value.trim();
-    if (!q) { $('rNote').textContent = 'Tapez un nom de lieu.'; return; }
-    $('rNote').textContent = 'Recherche de « ' + q + ' »…';
-    fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=fr&q=' + encodeURIComponent(q))
+    if (!q) { $('rNote').textContent = t('Tapez un nom de lieu.'); return; }
+    $('rNote').textContent = t('Recherche de « {q} »…', { q: q });
+    fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=' + LANG + '&q=' + encodeURIComponent(q))
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (j) {
-        if (!j.length) { $('rNote').textContent = 'Lieu introuvable : précisez (ex. « Ganges, Hérault »).'; return; }
+        if (!j.length) { $('rNote').textContent = t('Lieu introuvable : précisez (ex. « Ganges, Hérault »).'); return; }
         $('rLat').value = (+j[0].lat).toFixed(4); $('rLon').value = (+j[0].lon).toFixed(4);
         $('rNote').textContent = '✓ ' + j[0].display_name;
         if (ensuite) ensuite();
       })
-      .catch(function () { $('rNote').textContent = 'Recherche impossible pour l\'instant : entrez les coordonnées.'; });
+      .catch(function () { $('rNote').textContent = t("Recherche impossible pour l'instant : entrez les coordonnées."); });
   }
   $('rCherche').addEventListener('click', function () { chercherLieu(); });
   $('rNom').addEventListener('keydown', function (e) {
@@ -1147,11 +1323,18 @@
   });
   function enregistrer() {
     var la = parseFloat($('rLat').value), lo = parseFloat($('rLon').value);
-    if (!isFinite(la) || !isFinite(lo) || Math.abs(la) > 90 || Math.abs(lo) > 180) { $('rNote').textContent = 'Coordonnées invalides.'; return; }
+    if (!isFinite(la) || !isFinite(lo) || Math.abs(la) > 90 || Math.abs(lo) > 180) { $('rNote').textContent = t('Coordonnées invalides.'); return; }
     var bouge = la !== maison.lat || lo !== maison.lon || deplace();
     maison = { lat: la, lon: lo };
-    R = { nom: $('rNom').value.trim(), lat: la, lon: lo, alertes: $('rAlertes').checked, regle: true };
+    var langueAvant = LANG;
+    R = { nom: $('rNom').value.trim(), lat: la, lon: lo, alertes: $('rAlertes').checked, regle: true,
+          langue: $('rLangue').value, theme: $('rTheme').value };
+    appliquerTheme();
     try { localStorage.setItem(CLE, JSON.stringify(R)); } catch (er) { }
+    if (R.langue !== langueAvant) {                      // autre langue : la page se recharge dans la nouvelle
+      if (location.search) history.replaceState(null, '', location.pathname);
+      location.reload(); return;
+    }
     if (R.alertes && window.Notification && Notification.permission === 'default') Notification.requestPermission();
     fermerReglages();
     if (bouge) {                                         // nouveau lieu : on repart de zéro
@@ -1287,12 +1470,12 @@
                  f: function () { if (portee() > 55) { iPortee = PORTEES.indexOf(55); memoVue(); } suivi = null; sel = 'apt:' + a.code; allerA(a.lat, a.lon, a.iata || a.icao); } });
       });
     } else {
-      l.push({ html: '<small>Chargement de la liste des aéroports…</small>', f: function () { } });
+      l.push({ html: '<small>' + t('Chargement de la liste des aéroports…') + '</small>', f: function () { } });
       chargerMonde().then(function () { if ($('q').value.trim() === q) suggestions(); }).catch(function () { });
     }
     if (/^[A-Za-z0-9-]{2,10}$/.test(q))
-      l.push({ html: '🛩 Vol ou immatriculation <b>' + esc(Q) + '</b> <small>(en vol maintenant)</small>', f: function () { chercherVol(Q); } });
-    l.push({ html: '📍 Lieu « ' + esc(q) + ' » <small>(OpenStreetMap)</small>', f: function () { chercherLieuVue(q); } });
+      l.push({ html: '🛩 ' + t('Vol ou immatriculation') + ' <b>' + esc(Q) + '</b> <small>' + t('(en vol maintenant)') + '</small>', f: function () { chercherVol(Q); } });
+    l.push({ html: '📍 ' + esc(t('Lieu « {q} »', { q: q })) + ' <small>(OpenStreetMap)</small>', f: function () { chercherLieuVue(q); } });
     choixSugg = l; iSugg = 0; montrerSugg();
   }
   function montrerSugg() {
@@ -1306,31 +1489,31 @@
   }
   function noteRecherche(t) { choixSugg = [{ html: '<small>' + esc(t) + '</small>', f: function () { } }]; iSugg = -1; montrerSugg(); }
   function chercherVol(q) {
-    noteRecherche('Recherche du vol ' + q + '…'); $('sugg').style.display = 'block';
+    noteRecherche(t('Recherche du vol {q}…', { q: q })); $('sugg').style.display = 'block';
     fetch('api/vol?q=' + encodeURIComponent(q), { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (j) {
         var a = (j.ac || j.aircraft || []).filter(function (x) { return x.lat != null; })[0];
-        if (!a) { noteRecherche('Aucun vol ' + q + ' en l\'air en ce moment (ou non capté).'); return; }
+        if (!a) { noteRecherche(t("Aucun vol {q} en l'air en ce moment (ou non capté).", { q: q })); return; }
         $('sugg').style.display = 'none';
         if (portee() > 100) { iPortee = PORTEES.indexOf(100); memoVue(); }
         R.lat = a.lat; R.lon = a.lon; centre();
         traite({ aircraft: [a] });                     // affiché tout de suite, le relevé complet suit
-        suivi = sel = a.hex || ''; nomVue = (a.flight || a.r || q).trim() + ' suivi';
+        suivi = sel = a.hex || ''; nomVue = t('{n} suivi', { n: (a.flight || a.r || q).trim() });
         filtre(); releve(); liste();
       })
-      .catch(function () { noteRecherche('Recherche impossible : relancez le radar (relais à jour) ou réessayez.'); });
+      .catch(function () { noteRecherche(t('Recherche impossible : relancez le radar (relais à jour) ou réessayez.')); });
   }
   function chercherLieuVue(q) {
-    noteRecherche('Recherche de « ' + q + ' »…');
-    fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=fr&q=' + encodeURIComponent(q))
+    noteRecherche(t('Recherche de « {q} »…', { q: q }));
+    fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=' + LANG + '&q=' + encodeURIComponent(q))
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (j) {
-        if (!j.length) { noteRecherche('Lieu introuvable.'); return; }
+        if (!j.length) { noteRecherche(t('Lieu introuvable.')); return; }
         $('sugg').style.display = 'none'; suivi = null; sel = null;
         allerA(+j[0].lat, +j[0].lon, j[0].name || q);
       })
-      .catch(function () { noteRecherche('Recherche de lieu impossible pour l\'instant.'); });
+      .catch(function () { noteRecherche(t("Recherche de lieu impossible pour l'instant.")); });
   }
   var minuterieSugg;
   $('q').addEventListener('focus', function () { chargerMonde().then(suggestions).catch(function () { }); if ($('q').value) suggestions(); });
@@ -1354,13 +1537,13 @@
   $('maison').addEventListener('click', allerMaison);
   // ◎ : centre la vue sur la position du téléphone (le lieu choisi reste celui du ⌂)
   $('ici').addEventListener('click', function () {
-    if (!navigator.geolocation) { bulle('Position non disponible'); return; }
-    bulle('Recherche de la position…');
+    if (!navigator.geolocation) { bulle(t('Position non disponible')); return; }
+    bulle(t('Recherche de la position…'));
     navigator.geolocation.getCurrentPosition(function (p) {
       suivi = null;
-      allerA(p.coords.latitude, p.coords.longitude, 'ma position');
-      bulle('Ma position (à ' + Math.round(p.coords.accuracy) + ' m près)');
-    }, function (e) { bulle('Position refusée ou introuvable'); }, { timeout: 15000, maximumAge: 60000 });
+      allerA(p.coords.latitude, p.coords.longitude, t('ma position'));
+      bulle(t('Ma position (à {m} m près)', { m: Math.round(p.coords.accuracy) }));
+    }, function (e) { bulle(t('Position refusée ou introuvable')); }, { timeout: 15000, maximumAge: 60000 });
   });
   cv.addEventListener('wheel', function (e) { e.preventDefault(); zoom(e.deltaY > 0 ? 1 : -1); }, { passive: false });
   $('fc').addEventListener('click', function (e) {     // départ / arrivée : aller à l'aéroport et ouvrir sa fiche
@@ -1373,13 +1556,13 @@
   $('plus').addEventListener('click', function () { zoom(-1); });
   $('moins').addEventListener('click', function () { zoom(1); });
   function majBoutons() {
-    etiquette('filtre', FILTRES[iFiltre].n, FILTRES[iFiltre].n);
+    etiquette('filtre', FILTRES[iFiltre].id, FILTRES[iFiltre].n);
     etiquette('max', MAXS[iMax], 'max ' + MAXS[iMax]);
   }
-  $('filtre').addEventListener('click', function () { iFiltre = (iFiltre + 1) % FILTRES.length; majBoutons(); bulle('Avions : ' + FILTRES[iFiltre].n); memoVue(); filtre(); liste(); });
-  $('max').addEventListener('click', function () { iMax = (iMax + 1) % MAXS.length; majBoutons(); bulle(MAXS[iMax] + ' avions au plus'); memoVue(); filtre(); liste(); });
+  $('filtre').addEventListener('click', function () { iFiltre = (iFiltre + 1) % FILTRES.length; majBoutons(); bulle(t('Avions : {f}', { f: FILTRES[iFiltre].n })); memoVue(); filtre(); liste(); });
+  $('max').addEventListener('click', function () { iMax = (iMax + 1) % MAXS.length; majBoutons(); bulle(t('{n} avions au plus', { n: MAXS[iMax] })); memoVue(); filtre(); liste(); });
   majBoutons();
-  $('fond').addEventListener('click', function () { iFond = (iFond + 1) % FONDS.length; memoVue(); majFond(); bulle('Fond : ' + FONDS[iFond].n); });
+  $('fond').addEventListener('click', function () { iFond = (iFond + 1) % FONDS.length; memoVue(); majFond(); bulle(t('Fond : {f}', { f: FONDS[iFond].n })); });
   majFond();
 
   setInterval(liste, 5000);

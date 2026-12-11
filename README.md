@@ -62,6 +62,8 @@ L'action GitHub `.github/workflows/release.yml` crée alors la release avec l'AP
 ## Utilisation
 
 - **?** (ou la touche `?`) : aide condensée dans la page (commandes, couleurs, repères, réglages).
+- **⚙ Réglages** : lieu, alertes, **langue** (français / English) et **thème** (sombre / clair).
+  La langue est choisie au premier lancement d'après celle du navigateur ou du téléphone.
 - **Recherche** (en haut à droite, ou touche `/`) : un aéroport du monde entier par code ou nom
   (MPL, LFMT, Orly…), un **vol en cours** par indicatif (AFR7503), immatriculation (F-HZUS) ou code
   hex, ou un lieu. Le choix centre la carte et ouvre la fiche ; un vol est **suivi** (la carte reste
