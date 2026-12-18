@@ -195,7 +195,7 @@
     .btns.hg{grid-row:1/3;grid-column:1;align-self:start;flex-direction:column}
     .btns.hg{position:relative;z-index:3}                 /* au-dessus de la rangée des pastilles */
     #ici,#maison{position:absolute;left:44px;top:0}        /* ◎ ou ⌂ à droite du +, hors du radar */
-    #pluie{position:absolute;left:44px;top:44px}           /* ☂ à droite du −, hors du radar */
+    #pluie{position:absolute;left:88px;top:0}              /* ☂ à droite de ◎ */
     .btns.hd{grid-row:1/3;grid-column:3;align-self:start;flex-direction:column}
     .btns.bd,.colD .btns.bd{grid-row:1;grid-column:2;justify-content:flex-end;flex-direction:row}
     .btns.bd .b{width:38px;padding:0}
@@ -207,6 +207,7 @@
     #side{margin-top:4px;min-height:0}
     #fiche{overflow-y:auto}
   }
+  @media (max-aspect-ratio: 1/1) and (max-width: 375px){ #pluie{left:44px;top:44px} }   /* écran étroit : ☂ sous ◎ */
 </style>
 </head>
 <body>
