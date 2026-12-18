@@ -20,6 +20,7 @@
   .btns.bd .b{width:38px;padding:0}
   .b{min-width:38px;height:38px;padding:0 10px;border-radius:19px;border:1px solid rgba(148,163,184,.35);background:rgba(15,23,42,.8);color:#e2e8f0;font:600 14px inherit;font-family:inherit;display:flex;align-items:center;justify-content:center;box-sizing:border-box;cursor:pointer}
   .b:hover{border-color:rgba(56,189,248,.7)}
+  .b.on{border-color:#38bdf8;color:#38bdf8;background:rgba(14,165,233,.18)}
   .b .ico{display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
   .b .t{display:none}
   .b .ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -227,6 +228,7 @@
       <div class="b" id="fond" title="Fond de carte (clic : suivant)">Sombre</div>
       <div class="b" id="filtre" title="Quels avions afficher">Tous</div>
       <div class="b" id="max" title="Nombre maximum d'avions">max 32</div>
+      <div class="b" id="pluie" title="Pluie (radar météo RainViewer) : afficher ou masquer"><span class="ico"><svg viewBox="0 0 24 24"><path d="M7 15a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.3 1.5A3.8 3.8 0 0 1 17 15z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/></svg></span><span class="t">Pluie</span></div>
       <div class="b" id="jumB" title="Jumelles : visez un avion avec le téléphone" style="display:none"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="6.5" cy="15.5" r="4"/><circle cx="17.5" cy="15.5" r="4"/><path d="M10.5 15.5h3M4 12l2-7h3l1 6M20 12l-2-7h-3l-1 6"/></svg></div>
     </div>
     </div>
@@ -293,6 +295,7 @@
       <ul>
         <li>Lieu : ville ou adresse, <b>Ma position</b>, ou latitude / longitude</li>
         <li><b>Alertes</b> : avion bas tout près, hélicoptère, appareil rare, militaire ou ★, urgence ; bandeau en haut du radar (clic : centrer et suivre), notification si l'onglet est caché</li>
+        <li><b>☂ Pluie</b> : radar météo par-dessus la carte (RainViewer, image des 10 dernières minutes) ; un appui l'affiche ou la retire</li>
         <li><b>Urgences dans le monde</b> : 🚨 à côté de « EN DIRECT » (appui : y aller) et bandeau rouge ; la fiche explique le code</li>
         <li><b>Langue</b> (Français / English) et <b>thème</b> (sombre / clair)</li>
         <li>Lien direct : <code>?lat=43.6&amp;lon=3.88&amp;nom=Montpellier</code></li>
@@ -350,6 +353,7 @@
       <ul>
         <li>Place: city or address, <b>My position</b>, or latitude / longitude</li>
         <li><b>Alerts</b>: low aircraft nearby, helicopter, rare aircraft, military or ★, emergency; banner on the radar (click: centre and follow), notification if the tab is hidden</li>
+        <li><b>☂ Rain</b>: weather radar over the map (RainViewer, image from the last 10 minutes); tap to show or hide</li>
         <li><b>Emergencies worldwide</b>: 🚨 next to “LIVE” (tap: go there) and red banner; the card explains the code</li>
         <li><b>Language</b> (Français / English) and <b>theme</b> (dark / light)</li>
         <li>Direct link: <code>?lat=43.6&amp;lon=3.88&amp;nom=Montpellier</code></li>
@@ -480,6 +484,10 @@
     'Aucun avion dans le viseur.': 'No aircraft in the sights.', 'Le plus proche du viseur : {n}, {h}.': 'Closest to the sights: {n}, {h}.',
     'à droite': 'right', 'à gauche': 'left', 'plus haut': 'higher', 'plus bas': 'lower',
     '{e}° au-dessus de l\'horizon': '{e}° above the horizon', 'Aucun avion autour de vous pour l\'instant.': 'No aircraft around you right now.'
+  });
+  Object.assign(EN, {
+    'Pluie (radar météo RainViewer) : afficher ou masquer': 'Rain (RainViewer weather radar): show or hide',
+    'Pluie affichée ({h})': 'Rain shown ({h})', 'Pluie affichée': 'Rain shown', 'Pluie masquée': 'Rain hidden', 'pluie': 'rain', 'Pluie': 'Rain'
   });
   function t(s, v) {
     var r = LANG === 'en' && EN[s] != null ? EN[s] : s;
@@ -717,7 +725,8 @@
   function majFond() {
     var f = FONDS[iFond];
     etiquette('fond', f.id, f.n);
-    $('credits').innerHTML = t('Avions') + ' <a href="https://adsb.lol" target="_blank" rel="noopener">adsb.lol</a> · ' + t('trajets') + ' adsbdb' + (f.credit ? ' · ' + t('carte') + ' ' + f.credit : '');
+    $('credits').innerHTML = t('Avions') + ' <a href="https://adsb.lol" target="_blank" rel="noopener">adsb.lol</a> · ' + t('trajets') + ' adsbdb' + (f.credit ? ' · ' + t('carte') + ' ' + f.credit : '') +
+      (typeof PLUIE !== 'undefined' && PLUIE.on ? ' · ' + t('pluie') + ' <a href="https://www.rainviewer.com" target="_blank" rel="noopener">RainViewer</a>' + (PLUIE.quand ? ' ' + heurePluie() : '') : '');
   }
 
   var tuiles = {}, nbTuiles = 0;
@@ -891,6 +900,54 @@
     }
   }
 
+  // ------------------------------------------------------------------ pluie (option, bouton ☂)
+  // Radar météo RainViewer (gratuit, sans clé) : dernière image des 2 dernières heures, relue toutes
+  // les 5 minutes. Les tuiles n'existent que jusqu'au zoom 7 : au-delà, elles sont agrandies.
+  var PLUIE = { on: false, hote: '', chemin: '', quand: 0, minut: null };
+  try { PLUIE.on = localStorage.getItem(CLE + '.pluie') === '1'; } catch (e) { }
+  function relevePluie() {
+    clearTimeout(PLUIE.minut);
+    if (!PLUIE.on) return;
+    fetch('https://api.rainviewer.com/public/weather-maps.json', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var l = j && j.radar && j.radar.past, d = l && l[l.length - 1];
+        if (d) { PLUIE.hote = j.host; PLUIE.chemin = d.path; PLUIE.quand = d.time * 1000; majPluie(); }
+      })
+      .catch(function () { })
+      .then(function () { PLUIE.minut = setTimeout(relevePluie, 300000); });
+  }
+  function heurePluie() { return PLUIE.quand ? new Date(PLUIE.quand).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }) : ''; }
+  function majPluie() {
+    $('pluie').classList.toggle('on', PLUIE.on);
+    majFond();
+  }
+  function pluie(X, Y, dpr, kParPx) {
+    if (!PLUIE.chemin) return;
+    var f = { id: 'pluie' + PLUIE.chemin, url: function (z, x, y) { return PLUIE.hote + PLUIE.chemin + '/256/' + z + '/' + x + '/' + y + '/2/1_1.png'; } };
+    var kmParPxEcran = 1 / (kParPx * dpr);
+    var z = Math.round(Math.log(40075 * Math.cos(R.lat * Math.PI / 180) / (256 * kmParPxEcran)) / Math.LN2);
+    z = Math.max(3, Math.min(7, z));
+    var dLat = portee() * 1.05 / KY, dLon = portee() * 1.05 / kx;
+    var x0 = Math.floor(lon2x(R.lon - dLon, z)), x1 = Math.floor(lon2x(R.lon + dLon, z));
+    var y0 = Math.floor(lat2y(R.lat + dLat, z)), y1 = Math.floor(lat2y(R.lat - dLat, z));
+    ctx.save(); ctx.globalAlpha = .6; ctx.imageSmoothingEnabled = true;
+    for (var x = x0; x <= x1; x++) for (var y = y0; y <= y1; y++) {
+      var tu = tuile(f, z, x, y);
+      if (!tu || !tu.pret) continue;
+      var a = km(y2lat(y, z), x2lon(x, z)), b = km(y2lat(y + 1, z), x2lon(x + 1, z));
+      ctx.drawImage(tu.pret, X(a), Y(a), X(b) - X(a), Y(b) - Y(a));
+    }
+    ctx.restore();
+  }
+  $('pluie').addEventListener('click', function () {
+    PLUIE.on = !PLUIE.on;
+    try { localStorage.setItem(CLE + '.pluie', PLUIE.on ? '1' : '0'); } catch (e) { }
+    majPluie();
+    if (PLUIE.on) relevePluie();
+    bulle(PLUIE.on ? (PLUIE.quand ? t('Pluie affichée ({h})', { h: heurePluie() }) : t('Pluie affichée')) : t('Pluie masquée'));
+  });
+
   // ------------------------------------------------------------------ dessin du radar
   function dessine() {
     var dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
@@ -907,6 +964,7 @@
     ctx.fillStyle = P.fond; ctx.fillRect(0, 0, w, h);
     fond(X, Y, dpr, k);
     if (FONDS[iFond].voile) { ctx.fillStyle = 'rgba(' + P.voile + ',' + FONDS[iFond].voile + ')'; ctx.fillRect(0, 0, w, h); }   // avions lisibles
+    if (PLUIE.on) pluie(X, Y, dpr, k);
 
     // pistes (jusqu'à 100 km de portée), puis les aéroports : code en ambre, nom quand on est près
     if (portee() <= 100) {
@@ -1927,6 +1985,7 @@
 
   setInterval(liste, 5000);
   setTimeout(releveUrgences, 3000);
+  majPluie(); relevePluie();
   (function boucle() { dessine(); setTimeout(function () { requestAnimationFrame(boucle); }, 60); })();
   addEventListener('resize', function () { dessine(); liste(); });
   filtre(); liste();

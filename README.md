@@ -77,6 +77,8 @@ L'action GitHub `.github/workflows/release.yml` crée alors la release avec l'AP
 - **Sombre / Gris / Satellite / Relief / Plan / Contours** : fond de carte, un clic pour passer
   au suivant (le choix est gardé).
 - **En vol / Tous / < 3 000 m / > 3 000 m** : quels avions afficher ; **max 32** : combien au plus (8 à 128).
+- **☂ Pluie** : affiche ou retire le radar météo par-dessus la carte (dernière image, relue toutes les
+  5 minutes ; l'heure de l'image est dans les crédits). Le choix est gardé.
 - **Clic droit maintenu** sur la carte : on la fait glisser, les avions sont recherchés autour du
   nouveau centre. Le bouton **⌂** (ou la touche `Origine`) revient au lieu des réglages, qui ne change pas.
 - Clic sur un avion (carte ou liste) : sa fiche (trajet, compagnie, altitude, vitesse…), **la photo
@@ -138,6 +140,8 @@ Sources, toutes gratuites et sans clé :
   immatriculation), seulement quand vous ouvrez sa fiche ;
 - fond **Contours** : mer, lacs, étangs et frontières, tirés des tuiles vectorielles
   [OpenFreeMap](https://openfreemap.org) (données OpenStreetMap), décodées dans la page ;
+- pluie (si ☂ est allumé) : [RainViewer](https://www.rainviewer.com/api.html), gratuit et sans clé,
+  directement depuis la page ; images jusqu'au zoom 7, agrandies au-delà ;
 - urgences : adsb.lol (ou adsb.fi), par le relais, trois demandes par minute ;
 - météo des aéroports : METAR d'[aviationweather.gov](https://aviationweather.gov/data/api/) (NOAA),
   par le relais, gardé 10 minutes, seulement quand une fiche d'aéroport est ouverte ;
